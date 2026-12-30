@@ -2,117 +2,109 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#FF6B6B">
-    <title>🍽️ 今天吃什么</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <title>今天吃什么</title>
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon-192.svg">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        * { -webkit-tap-highlight-color: transparent; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        .dish-card { transition: all 0.2s; }
-        .dish-card:active { transform: scale(0.98); }
-        .selected { border-color: #FF6B6B !important; background: #FFF5F5 !important; }
-        .fade-in { animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .modal { animation: modalIn 0.2s ease; }
-        @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-    </style>
+    <link rel="stylesheet" href="menu.css">
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <!-- 顶部导航 -->
-    <nav class="bg-gradient-to-r from-red-400 to-pink-400 text-white sticky top-0 z-50 shadow-lg">
-        <div class="flex items-center justify-between px-4 py-3">
-            <h1 class="text-lg font-bold">🍽️ 今天吃什么</h1>
-            <div class="flex gap-2">
-                <button onclick="showPage('menu')" class="px-3 py-1 rounded-full text-sm bg-white/20 hover:bg-white/30 transition">📋 菜单</button>
-                <button onclick="showPage('dishes')" class="px-3 py-1 rounded-full text-sm bg-white/20 hover:bg-white/30 transition">🍳 点菜</button>
-                <button onclick="showPage('manage')" class="px-3 py-1 rounded-full text-sm bg-white/20 hover:bg-white/30 transition">⚙️ 管理</button>
-                <button onclick="showPage('shopping')" class="px-3 py-1 rounded-full text-sm bg-white/20 hover:bg-white/30 transition">🛒 清单</button>
+<body data-page="menu">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 3v5a3 3 0 0 0 6 0V3M6 3v18M20 3c-4 2-6 5-6 10h6m0-10v18"/></symbol>
+        <symbol id="i-dishes" viewBox="0 0 24 24"><path d="M2 11h20a10 9 0 0 1-20 0ZM8 21h8M7 7c2-2-2-3 0-5m5 5c2-2-2-3 0-5m5 5c2-2-2-3 0-5"/></symbol>
+        <symbol id="i-manage" viewBox="0 0 24 24"><path d="M5 7h14v14H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14v4M3 19a2 2 0 0 1 2-2h14M8 12h6"/></symbol>
+        <symbol id="i-shopping" viewBox="0 0 24 24"><path d="M15 5h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3M9 14l2 2 5-6"/><rect x="9" y="2" width="6" height="5" rx="2"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5m-16 11 1-6L16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20Z"/></symbol>
+        <symbol id="i-random" viewBox="0 0 24 24"><path d="M3 5h3c3 0 4 14 11 14h4m-3-3 3 3-3 3M3 19h3q2 0 4-4m4-7q1-3 4-3h3m-3 3 3-3-3-3"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    </svg>
+    <header class="masthead shell">
+        <div class="brand">
+            <div class="brand-text">
+                <h1>今天吃什么</h1>
+                <time id="menu-date"></time>
             </div>
+            <img class="produce" src="images/tomato.webp" alt="" fetchpriority="high">
         </div>
-    </nav>
+        <nav class="tabs" aria-label="主要功能">
+            <button data-page="menu" aria-current="page" onclick="showPage('menu')"><svg aria-hidden="true"><use href="#i-menu"/></svg>菜单</button>
+            <button data-page="dishes" onclick="showPage('dishes')"><svg aria-hidden="true"><use href="#i-dishes"/></svg>点菜</button>
+            <button data-page="manage" onclick="showPage('manage')"><svg aria-hidden="true"><use href="#i-manage"/></svg>管理</button>
+            <button data-page="shopping" onclick="showPage('shopping')"><svg aria-hidden="true"><use href="#i-shopping"/></svg>清单</button>
+        </nav>
+    </header>
+    <main class="shell">
+        <div id="page-menu" class="page">
+            <section aria-labelledby="today-heading">
+                <div class="section-head">
+                    <h2 id="today-heading" tabindex="-1">今日菜单</h2>
+                    <button class="quiet" id="clear-menu" onclick="clearMenu()">清空</button>
+                </div>
+                <div id="today-menu"></div>
+                <button class="primary full" onclick="showPage('dishes')">
+                    <svg aria-hidden="true"><use href="#i-plus"/></svg><span id="order-label">去点菜</span>
+                </button>
+            </section>
+            <section class="history" aria-labelledby="history-heading">
+                <h3 id="history-heading"><svg aria-hidden="true"><use href="#i-clock"/></svg>最近点过</h3>
+                <div id="history-list"></div>
+            </section>
+        </div>
 
-    <!-- 今日菜单页 -->
-    <div id="page-menu" class="page p-4">
-        <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-lg font-bold text-gray-800">📋 今日菜单</h2>
-                <span id="menu-date" class="text-sm text-gray-500"></span>
-            </div>
-            <div id="today-menu" class="space-y-2">
-                <p class="text-gray-400 text-center py-8">还没有点菜，去点菜吧 👇</p>
-            </div>
-            <div class="mt-4 flex gap-2">
-                <button onclick="clearMenu()" class="flex-1 py-2 rounded-xl border border-red-300 text-red-500 text-sm hover:bg-red-50 transition">🗑️ 清空</button>
-                <button onclick="showPage('dishes')" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-red-400 to-pink-400 text-white text-sm font-medium hover:opacity-90 transition">➕ 继续点菜</button>
-            </div>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm p-4">
-            <h3 class="text-sm font-bold text-gray-600 mb-3">🕐 最近7天</h3>
-            <div id="history-list" class="space-y-2 text-sm text-gray-500"><p>暂无记录</p></div>
-        </div>
-    </div>
-
-    <!-- 点菜页 -->
-    <div id="page-dishes" class="page p-4 hidden">
-        <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-lg font-bold text-gray-800">🍳 菜品库</h2>
-                <div class="flex gap-2">
-                    <button onclick="showCustomDishModal()" class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm hover:bg-blue-200 transition">✏️ 自选菜</button>
-                    <button onclick="randomPick()" class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm hover:bg-yellow-200 transition">🎲 随便</button>
+        <section id="page-dishes" class="page hidden" aria-labelledby="dishes-heading">
+            <div class="section-head">
+                <h2 id="dishes-heading" tabindex="-1">点菜</h2>
+                <div class="actions">
+                    <button onclick="showCustomDishModal()"><svg aria-hidden="true"><use href="#i-edit"/></svg>自选菜</button>
+                    <button onclick="randomPick()"><svg aria-hidden="true"><use href="#i-random"/></svg>随便</button>
                 </div>
             </div>
-            <div class="flex gap-2 mb-3 overflow-x-auto pb-2">
-                <button onclick="filterCategory('all')" class="category-btn px-3 py-1 rounded-full bg-red-100 text-red-600 text-sm whitespace-nowrap active" data-cat="all">全部</button>
-                <button onclick="filterCategory('quick')" class="category-btn px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm whitespace-nowrap" data-cat="quick">⚡ 快手菜</button>
-                <button onclick="filterCategory('weekend')" class="category-btn px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm whitespace-nowrap" data-cat="weekend">🍲 周末菜</button>
-                <button onclick="filterCategory('soup')" class="category-btn px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm whitespace-nowrap" data-cat="soup">🥣 汤羹</button>
-                <button onclick="filterCategory('staple')" class="category-btn px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm whitespace-nowrap" data-cat="staple">🍚 主食</button>
+            <div class="categories" role="group" aria-label="菜品分类">
+                <button class="category-btn" onclick="filterCategory('all')" data-cat="all" aria-pressed="true">全部</button>
+                <button class="category-btn" onclick="filterCategory('quick')" data-cat="quick" aria-pressed="false">快手菜</button>
+                <button class="category-btn" onclick="filterCategory('weekend')" data-cat="weekend" aria-pressed="false">周末菜</button>
+                <button class="category-btn" onclick="filterCategory('soup')" data-cat="soup" aria-pressed="false">汤羹</button>
+                <button class="category-btn" onclick="filterCategory('staple')" data-cat="staple" aria-pressed="false">主食</button>
             </div>
-            <div id="dishes-grid" class="grid grid-cols-2 gap-3"></div>
-        </div>
-        <div id="selected-preview" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg hidden">
-            <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600">已选 <span id="selected-count" class="font-bold text-red-500">0</span> 道</span>
-                <button onclick="confirmSelection()" class="px-6 py-2 rounded-full bg-gradient-to-r from-red-400 to-pink-400 text-white font-medium hover:opacity-90 transition">确认点菜 ✅</button>
+            <div id="dishes-grid"></div>
+            <div id="selected-preview" class="hidden">
+                <div class="shell selection">
+                    <span role="status">已选 <strong id="selected-count">0</strong> 道</span>
+                    <button id="confirm-order" class="primary" onclick="confirmSelection()">确认点菜</button>
+                </div>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- 管理页 -->
-    <div id="page-manage" class="page p-4 hidden">
-        <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-lg font-bold text-gray-800">⚙️ 菜品管理</h2>
-                <button onclick="showAddDishModal()" class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm hover:bg-green-200 transition">➕ 增加菜品</button>
+        <section id="page-manage" class="page hidden" aria-labelledby="manage-heading">
+            <div class="section-head">
+                <h2 id="manage-heading" tabindex="-1">菜品管理</h2>
+                <button class="primary compact" onclick="showAddDishModal()"><svg aria-hidden="true"><use href="#i-plus"/></svg>增加菜品</button>
             </div>
-            <div id="manage-dishes-list" class="space-y-2"></div>
-        </div>
-    </div>
+            <div id="manage-dishes-list"></div>
+        </section>
 
-    <!-- 购物清单页 -->
-    <div id="page-shopping" class="page p-4 hidden">
-        <div class="bg-white rounded-2xl shadow-sm p-4">
-            <h2 class="text-lg font-bold text-gray-800 mb-3">🛒 购物清单</h2>
-            <div id="shopping-list" class="space-y-2"><p class="text-gray-400 text-center py-8">还没有点菜，无法生成清单</p></div>
-            <button onclick="copyShoppingList()" class="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-green-400 to-teal-400 text-white font-medium hover:opacity-90 transition">📋 复制清单</button>
-        </div>
-    </div>
+        <section id="page-shopping" class="page hidden" aria-labelledby="shopping-heading">
+            <div class="section-head"><h2 id="shopping-heading" tabindex="-1">购物清单</h2></div>
+            <div id="shopping-list"></div>
+            <button id="copy-list" class="primary full" onclick="copyShoppingList()"><svg aria-hidden="true"><use href="#i-copy"/></svg>复制清单</button>
+        </section>
+    </main>
 
-    <!-- 模态框 -->
-    <div id="modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-md modal">
-            <div class="p-4 border-b border-gray-100 flex justify-between items-center">
-                <h3 id="modal-title" class="text-lg font-bold text-gray-800">增加菜品</h3>
-                <button onclick="closeModal()" class="text-gray-400 text-2xl">&times;</button>
+    <div id="modal" class="scrim hidden">
+        <section class="sheet" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+            <div class="section-head">
+                <h3 id="modal-title"></h3>
+                <button class="icon-button" aria-label="关闭" onclick="closeModal()"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
-            <div class="p-4 space-y-3" id="modal-content"></div>
-        </div>
+            <div id="modal-content"></div>
+        </section>
     </div>
-
     <script>
         // 预置菜品
         const defaultDishes = [
@@ -144,6 +136,7 @@
             history: 'history'
         };
         const SYNC_ENDPOINT = '/api/menu-state';
+        const localFile = window.location?.protocol === 'file:';
         const SYNC_POLL_INTERVAL_MS = 5000;
         const SYNC_COOLDOWN_MS = 1500;
 
@@ -200,6 +193,11 @@
             dishes = Array.isArray(state.dishes) && state.dishes.length > 0 ? state.dishes : defaultDishes;
             todayMenu = Array.isArray(state.todayMenu) ? state.todayMenu : [];
             menuHistory = Array.isArray(state.history) ? state.history : [];
+            // 另一端删菜时，去掉本地尚未提交的失效选择。
+            const validIds = new Set(dishes.map(d => d.id));
+            for (const id of selectedDishes) {
+                if (!validIds.has(id)) selectedDishes.delete(id);
+            }
             nextId = Math.max(...dishes.map(d => d.id), 0) + 1;
             stateUpdatedAt = getStateTimestamp(state);
             lastSharedStateHash = getStateHash();
@@ -225,7 +223,7 @@
         }
 
         async function pushSharedState() {
-            if (syncInFlight) return;
+            if (localFile || syncInFlight) return;
             syncInFlight = true;
             try {
                 lastSharedStateHash = getStateHash();
@@ -310,6 +308,7 @@
         }
 
         async function syncAndRenderCurrentPage(options = {}) {
+            if (localFile) return false;
             const { force = false } = options;
             const now = Date.now();
 
@@ -349,85 +348,142 @@
             window.addEventListener('pageshow', syncAndRenderCurrentPage);
         }
 
+        const labels = { quick: '快手菜', weekend: '周末菜', soup: '汤羹', staple: '主食' };
+
+        // 照片只用于展示，既不改写旧菜品，也不把图片传给同步接口。
+        const originals = new Map(defaultDishes.filter(d => d.id <= 20)
+            .map(dish => [dish.name, { id: dish.id, emoji: dish.emoji }]));
+        const $ = id => document.getElementById(id);
+        const icon = key => `<svg aria-hidden="true"><use href="#i-${key}"/></svg>`;
+        const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => entities[ch]);
+
+        document.addEventListener('error', event => {
+            if (event.target.tagName !== 'IMG') return;
+            const frame = event.target.closest('.photo');
+            if (frame) {
+                frame.classList.add('placeholder');
+                frame.innerHTML = icon('dishes');
+            } else if (event.target.classList.contains('produce')) {
+                event.target.hidden = true;
+            }
+        }, true);
+
+        function dishPhoto(dish) {
+            const preset = originals.get(dish.name);
+            if (preset && (!dish.emoji || dish.emoji === preset.emoji || dish.emoji === '🍽️')) {
+                return `<span class="photo"><img src="images/dish-${preset.id}.webp" loading="lazy" alt=""></span>`;
+            }
+            const mark = dish.emoji && dish.emoji !== '🍽️' ? escapeHTML(dish.emoji) : icon('dishes');
+            return `<span aria-hidden="true" class="photo placeholder">${mark}</span>`;
+        }
+
+        function refreshDate() {
+            const now = new Date();
+            $('menu-date').dateTime = now.toLocaleDateString('sv-SE');
+            $('menu-date').textContent = `${now.getMonth() + 1}月${now.getDate()}日  ${now.toLocaleDateString('zh-CN', { weekday: 'long' })}`;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('menu-date').textContent = new Date().toLocaleDateString('zh-CN');
+            refreshDate();
             lastSharedStateHash = getStateHash();
             renderAll();
-            startSyncPolling();
-
-            requestAnimationFrame(() => {
-                syncAndRenderCurrentPage();
-            });
+            if (!localFile) startSyncPolling();
+            window.addEventListener('pageshow', refreshDate);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDate(); });
+            requestAnimationFrame(() => syncAndRenderCurrentPage());
         });
 
         function showPage(page) {
+            const changed = currentPage !== page;
             currentPage = page;
-            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
-            document.getElementById(`page-${page}`).classList.remove('hidden');
-            if (page === 'menu') renderTodayMenu();
-            if (page === 'shopping') renderShoppingList();
-            if (page === 'manage') renderManageList();
+            document.body.dataset.page = page;
+            document.querySelectorAll('.page').forEach(section => {
+                section.classList.toggle('hidden', section.id !== 'page-' + page);
+            });
+            document.querySelectorAll('.tabs button').forEach(button => {
+                if (button.dataset.page === page) button.setAttribute('aria-current', 'page');
+                else button.removeAttribute('aria-current');
+            });
+            renderCurrentPage();
+            if (changed) {
+                window.scrollTo(0, 0);
+                $('page-' + page).querySelector('h2').focus({ preventScroll: true });
+            }
             syncAndRenderCurrentPage();
         }
 
         function renderDishes() {
-            const grid = document.getElementById('dishes-grid');
+            const grid = $('dishes-grid');
             const filtered = currentCategory === 'all' ? dishes : dishes.filter(d => d.category === currentCategory);
             grid.innerHTML = filtered.map(dish => `
-                <div class="dish-card border-2 border-gray-100 rounded-xl p-3 cursor-pointer ${selectedDishes.has(dish.id) ? 'selected' : 'bg-white'}" onclick="toggleDish(${dish.id})">
-                    <div class="text-3xl mb-2">${dish.emoji}</div>
-                    <div class="font-bold text-gray-800 text-sm">${dish.name}</div>
-                    <div class="text-xs text-gray-500 mt-1">⏱️ ${dish.time}</div>
-                    ${selectedDishes.has(dish.id) ? '<div class="text-red-500 text-xs mt-1">✓ 已选</div>' : ''}
-                </div>
-            `).join('');
+                <button class="dish-card" data-id="${escapeHTML(dish.id)}" aria-pressed="${selectedDishes.has(dish.id)}">
+                    ${dishPhoto(dish)}
+                    <span class="tick">${icon('check')}</span>
+                    <span class="dish-info">
+                        <span class="name">${escapeHTML(dish.name)}</span>
+                        <span class="duration">${escapeHTML(dish.time)}</span>
+                    </span>
+                </button>
+            `).join('') || '<p class="empty">这个分类还没有菜品，可在“管理”中添加。</p>';
         }
+
+        $('dishes-grid').addEventListener('click', event => {
+            const card = event.target.closest('.dish-card');
+            if (card) toggleDish(Number(card.dataset.id));
+        });
 
         function toggleDish(id) {
             if (selectedDishes.has(id)) selectedDishes.delete(id);
             else selectedDishes.add(id);
-            renderDishes();
+            // 不重新创建图片和按钮，连点、滚动和键盘焦点都留在原处。
+            const card = $('dishes-grid').querySelector(`[data-id="${id}"]`);
+            if (card) card.setAttribute('aria-pressed', String(selectedDishes.has(id)));
             updateSelectedPreview();
         }
 
         function updateSelectedPreview() {
-            const preview = document.getElementById('selected-preview');
-            const count = document.getElementById('selected-count');
-            if (selectedDishes.size > 0) {
-                preview.classList.remove('hidden');
-                count.textContent = selectedDishes.size;
-            } else {
-                preview.classList.add('hidden');
-            }
+            const n = selectedDishes.size;
+            $('selected-count').textContent = n;
+            $('selected-preview').classList.toggle('hidden', n === 0);
+            $('page-dishes').classList.toggle('has-selection', n > 0);
         }
 
         async function confirmSelection() {
+            if ($('confirm-order').disabled || !selectedDishes.size) return;
             const selected = dishes.filter(d => selectedDishes.has(d.id));
-            todayMenu = [...todayMenu, ...selected];
-            menuHistory.unshift({ date: new Date().toISOString().split('T')[0], dishes: selected.map(d => d.name) });
-            menuHistory = menuHistory.slice(0, 7);
-            await persistState();
-            selectedDishes.clear();
-            updateSelectedPreview();
-            showPage('menu');
+            if (!selected.length) return;
+            $('confirm-order').disabled = true;
+            try {
+                todayMenu = [...todayMenu, ...selected];
+                menuHistory.unshift({ date: new Date().toISOString().split('T')[0], dishes: selected.map(d => d.name) });
+                menuHistory = menuHistory.slice(0, 7);
+                await persistState();
+                selectedDishes.clear();
+                updateSelectedPreview();
+                showPage('menu');
+            } finally {
+                $('confirm-order').disabled = false;
+            }
         }
 
         function renderTodayMenu() {
-            const container = document.getElementById('today-menu');
-            if (todayMenu.length === 0) {
-                container.innerHTML = '<p class="text-gray-400 text-center py-8">还没有点菜，去点菜吧 👇</p>';
+            const empty = !todayMenu.length;
+            $('clear-menu').hidden = empty;
+            $('order-label').textContent = empty ? '去点菜' : '继续点菜';
+            if (empty) {
+                const samples = dishes.filter(d => originals.has(d.name)).slice(0, 3);
+                const photos = samples.length === 3
+                    ? `<div class="tasting" aria-hidden="true">${samples.map(dishPhoto).join('')}</div>` : '';
+                $('today-menu').innerHTML = `<div class="empty-menu">${photos}<p>今天还没点菜，挑几道家里人爱吃的吧。</p></div>`;
                 return;
             }
-            container.innerHTML = todayMenu.map((dish, index) => `
-                <div class="flex items-center justify-between bg-gray-50 rounded-xl p-3 fade-in">
-                    <div class="flex items-center gap-3">
-                        <span class="text-2xl">${dish.emoji}</span>
-                        <div>
-                            <div class="font-medium text-gray-800">${dish.name}</div>
-                            <div class="text-xs text-gray-500">⏱️ ${dish.time}</div>
-                        </div>
-                    </div>
-                    <button onclick="removeDish(${index})" class="text-gray-400 hover:text-red-500 px-2">✕</button>
+            $('today-menu').innerHTML = todayMenu.map((dish, index) => `
+                <div class="menu-row">
+                    ${dishPhoto(dish)}
+                    <span class="name">${escapeHTML(dish.name)}</span>
+                    <span class="duration">${escapeHTML(dish.time)}</span>
+                    <button class="icon-button" aria-label="移除${escapeHTML(dish.name)}" onclick="removeDish(${index})">${icon('close')}</button>
                 </div>
             `).join('');
         }
@@ -450,134 +506,171 @@
         }
 
         function renderHistory() {
-            const container = document.getElementById('history-list');
-            if (menuHistory.length === 0) {
-                container.innerHTML = '<p>暂无记录</p>';
-                return;
-            }
-            container.innerHTML = menuHistory.map(h => `
-                <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
-                    <span class="text-gray-400">${h.date}</span>
-                    <span class="text-gray-600 truncate max-w-[200px]">${h.dishes.join('、')}</span>
-                </div>
-            `).join('');
+            $('history-list').innerHTML = menuHistory.map(entry => {
+                const date = String(entry.date).replace(/^\d{4}-0?(\d+)-0?(\d+)$/, '$1月$2日');
+                return `<div class="history-row">
+                    <time datetime="${escapeHTML(entry.date)}" title="${escapeHTML(entry.date)}">${escapeHTML(date)}</time>
+                    <span>${escapeHTML(entry.dishes.join('、'))}</span>
+                </div>`;
+            }).join('') || '<p class="empty">点过的菜会记在这里。</p>';
         }
 
         function renderShoppingList() {
-            const container = document.getElementById('shopping-list');
-            if (todayMenu.length === 0) {
-                container.innerHTML = '<p class="text-gray-400 text-center py-8">还没有点菜，无法生成清单</p>';
-                return;
-            }
-            const allIngredients = todayMenu.flatMap(d => d.ingredients);
-            const uniqueIngredients = [...new Set(allIngredients)];
-            container.innerHTML = uniqueIngredients.map((item, index) => `
-                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                    <input type="checkbox" id="item-${index}" class="w-5 h-5 rounded border-gray-300 text-red-500">
-                    <label for="item-${index}" class="flex-1 text-gray-800">${item}</label>
-                </div>
-            `).join('');
+            const ingredients = [...new Set(todayMenu.flatMap(d => d.ingredients))];
+            $('copy-list').disabled = todayMenu.length === 0;
+            $('shopping-list').innerHTML = ingredients.map((item, index) => `
+                <label class="ingredient" for="item-${index}">
+                    <input type="checkbox" id="item-${index}">
+                    <span>${escapeHTML(item)}</span>
+                </label>
+            `).join('') || `<p class="empty">${todayMenu.length ? '这些菜还没有填写食材。' : '点好菜后，就能在这里查看需要购买的食材。'}</p>`;
         }
 
-        function copyShoppingList() {
-            if (todayMenu.length === 0) return;
-            const allIngredients = todayMenu.flatMap(d => d.ingredients);
-            const text = `今日菜单：${todayMenu.map(d => d.name).join('、')}\n\n购物清单：\n${allIngredients.join('\n')}`;
-            navigator.clipboard.writeText(text).then(() => alert('清单已复制！'));
+        async function copyShoppingList() {
+            if (!todayMenu.length) return;
+            // 与原版一致：勾选视图合并同名项，复制时保留所有菜对应的原始用量。
+            const ingredients = todayMenu.flatMap(d => d.ingredients);
+            const text = `今日菜单：${todayMenu.map(d => d.name).join('、')}\n\n购物清单：\n${ingredients.join('\n')}`;
+            try {
+                await navigator.clipboard.writeText(text);
+                alert('清单已复制');
+            } catch {
+                showModal('复制清单', `<label class="field">请选中下方文字并复制<textarea id="copy-text" rows="8" readonly>${escapeHTML(text)}</textarea></label>`);
+                $('copy-text').select();
+            }
         }
 
         function filterCategory(cat) {
             currentCategory = cat;
             document.querySelectorAll('.category-btn').forEach(btn => {
-                if (btn.dataset.cat === cat) {
-                    btn.classList.add('bg-red-100', 'text-red-600');
-                    btn.classList.remove('bg-gray-100', 'text-gray-600');
-                } else {
-                    btn.classList.remove('bg-red-100', 'text-red-600');
-                    btn.classList.add('bg-gray-100', 'text-gray-600');
-                }
+                btn.setAttribute('aria-pressed', String(btn.dataset.cat === cat));
             });
             renderDishes();
+            window.scrollTo(0, 0);
         }
 
         function randomPick() {
             const filtered = currentCategory === 'all' ? dishes : dishes.filter(d => d.category === currentCategory);
-            if (filtered.length === 0) {
+            if (!filtered.length) {
                 alert('当前分类没有可选菜品');
                 return;
             }
             const random = filtered[Math.floor(Math.random() * filtered.length)];
-            if (!selectedDishes.has(random.id)) {
-                selectedDishes.add(random.id);
-                renderDishes();
-                updateSelectedPreview();
-            }
-            alert(`🎲 随机推荐：${random.emoji} ${random.name}`);
+            if (!selectedDishes.has(random.id)) toggleDish(random.id);
+            alert(`随机推荐：${random.name}`);
         }
 
-        // ===== 新增：管理功能 =====
         function renderManageList() {
-            const container = document.getElementById('manage-dishes-list');
-            container.innerHTML = dishes.map(dish => `
-                <div class="flex items-center justify-between bg-gray-50 rounded-xl p-3">
-                    <div class="flex items-center gap-3">
-                        <span class="text-2xl">${dish.emoji}</span>
-                        <div>
-                            <div class="font-medium text-gray-800">${dish.name}</div>
-                            <div class="text-xs text-gray-500">${dish.category} · ${dish.time}</div>
-                        </div>
+            $('manage-dishes-list').innerHTML = dishes.map(dish => `
+                <div class="manage-row">
+                    ${dishPhoto(dish)}
+                    <div class="manage-text">
+                        <div class="name">${escapeHTML(dish.name)}</div>
+                        <span class="duration">${escapeHTML(labels[dish.category] || dish.category)} · ${escapeHTML(dish.time)}</span>
                     </div>
-                    <div class="flex gap-2">
-                        <button onclick="editDish(${dish.id})" class="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-sm">编辑</button>
-                        <button onclick="deleteDish(${dish.id})" class="px-3 py-1 rounded-full bg-red-100 text-red-600 text-sm">删除</button>
+                    <div class="manage-tools">
+                        <button data-edit="${escapeHTML(dish.id)}" aria-label="编辑${escapeHTML(dish.name)}">编辑</button>
+                        <button data-delete="${escapeHTML(dish.id)}" class="delete" aria-label="删除${escapeHTML(dish.name)}">删除</button>
                     </div>
                 </div>
-            `).join('');
+            `).join('') || '<p class="empty">还没有菜品，先添加一道家常菜吧。</p>';
         }
 
+        $('manage-dishes-list').addEventListener('click', event => {
+            const button = event.target.closest('button');
+            if (!button) return;
+            if (button.dataset.edit) editDish(Number(button.dataset.edit));
+            if (button.dataset.delete) deleteDish(Number(button.dataset.delete));
+        });
+
+        let previousFocus;
+
         function showModal(title, content) {
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-content').innerHTML = content;
-            document.getElementById('modal').classList.remove('hidden');
+            previousFocus = document.activeElement;
+            $('modal-title').textContent = title;
+            $('modal-content').innerHTML = content;
+            $('modal').classList.remove('hidden');
+            document.body.classList.add('modal-open');
+            document.querySelector('main').inert = true;
+            document.querySelector('.masthead').inert = true;
+            $('modal-content').querySelector('input:not([type="hidden"]), textarea')?.focus();
         }
 
         function closeModal() {
-            document.getElementById('modal').classList.add('hidden');
+            $('modal').classList.add('hidden');
+            document.body.classList.remove('modal-open');
+            document.querySelector('main').inert = false;
+            document.querySelector('.masthead').inert = false;
+            if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
         }
 
+        $('modal').addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeModal();
+            if (event.key !== 'Tab') return;
+            const fields = $('modal').querySelectorAll('input:not([type="hidden"]), select, textarea, button:enabled');
+            const first = fields[0], last = fields[fields.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+
+        function dishForm(dish = {}, temporary = false) {
+            const prefix = temporary ? 'custom' : 'input';
+            const action = temporary ? '加入今日菜单' : dish.id ? '保存修改' : '保存';
+            const options = Object.entries(labels).map(([key, label]) =>
+                `<option value="${key}" ${dish.category === key ? 'selected' : ''}>${label}</option>`
+            ).join('');
+            return `<form id="dish-form" data-temporary="${temporary}">
+                ${temporary ? '<p class="note">只加入今日菜单，不保存到菜品库。</p>' :
+                    `<input id="edit-id" type="hidden" value="${escapeHTML(dish.id)}">`}
+                <label class="field">菜名
+                    <input id="${prefix}-name" value="${escapeHTML(dish.name)}" placeholder="例如红烧肉" required>
+                </label>
+                ${temporary ? '' : `<label class="field">分类<select id="input-category">${options}</select></label>`}
+                <div class="field-row">
+                    <label class="field">烹饪时间
+                        <input id="${prefix}-time" value="${escapeHTML(dish.time)}" placeholder="15分钟">
+                    </label>
+                    <label class="field">自定义图标（可选）
+                        <input id="${prefix}-emoji" value="${escapeHTML(dish.emoji)}" placeholder="输入表情符号">
+                    </label>
+                </div>
+                <label class="field">食材（用逗号分隔）
+                    <textarea id="${prefix}-ingredients" rows="3" placeholder="例如五花肉500g，冰糖，生抽">${escapeHTML(dish.ingredients?.join('，'))}</textarea>
+                </label>
+                <button class="primary" type="submit">${action}</button>
+            </form>`;
+        }
+
+        $('modal-content').addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.target;
+            const submit = form.querySelector('button[type="submit"]');
+            if (submit.disabled) return;
+            submit.disabled = true;
+            try {
+                if (form.dataset.temporary === 'true') await addCustomDish();
+                else await saveDish();
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
         function showAddDishModal() {
-            showModal('➕ 增加菜品', `
-                <input type="hidden" id="edit-id" value="">
-                <input type="text" id="input-name" placeholder="菜品名称" class="w-full px-3 py-2 border rounded-xl">
-                <input type="text" id="input-emoji" placeholder="Emoji 如: 🍜" class="w-full px-3 py-2 border rounded-xl">
-                <select id="input-category" class="w-full px-3 py-2 border rounded-xl">
-                    <option value="quick">⚡ 快手菜</option>
-                    <option value="weekend">🍲 周末菜</option>
-                    <option value="soup">🥣 汤羹</option>
-                    <option value="staple">🍚 主食</option>
-                </select>
-                <input type="text" id="input-time" placeholder="烹饪时间 如: 15分钟" class="w-full px-3 py-2 border rounded-xl">
-                <textarea id="input-ingredients" placeholder="食材，用逗号分隔 如: 猪肉,青椒,蒜" class="w-full px-3 py-2 border rounded-xl" rows="3"></textarea>
-                <button onclick="saveDish()" class="w-full py-2 rounded-xl bg-gradient-to-r from-green-400 to-teal-400 text-white font-medium">保存</button>
-            `);
+            showModal('增加菜品', dishForm());
         }
 
         function editDish(id) {
             const dish = dishes.find(d => d.id === id);
-            showModal('✏️ 编辑菜品', `
-                <input type="hidden" id="edit-id" value="${id}">
-                <input type="text" id="input-name" value="${dish.name}" placeholder="菜品名称" class="w-full px-3 py-2 border rounded-xl">
-                <input type="text" id="input-emoji" value="${dish.emoji}" placeholder="Emoji" class="w-full px-3 py-2 border rounded-xl">
-                <select id="input-category" class="w-full px-3 py-2 border rounded-xl">
-                    <option value="quick" ${dish.category === 'quick' ? 'selected' : ''}>⚡ 快手菜</option>
-                    <option value="weekend" ${dish.category === 'weekend' ? 'selected' : ''}>🍲 周末菜</option>
-                    <option value="soup" ${dish.category === 'soup' ? 'selected' : ''}>🥣 汤羹</option>
-                    <option value="staple" ${dish.category === 'staple' ? 'selected' : ''}>🍚 主食</option>
-                </select>
-                <input type="text" id="input-time" value="${dish.time}" placeholder="烹饪时间" class="w-full px-3 py-2 border rounded-xl">
-                <textarea id="input-ingredients" placeholder="食材" class="w-full px-3 py-2 border rounded-xl" rows="3">${dish.ingredients.join(',')}</textarea>
-                <button onclick="saveDish()" class="w-full py-2 rounded-xl bg-gradient-to-r from-blue-400 to-indigo-400 text-white font-medium">保存修改</button>
-            `);
+            if (dish) showModal('编辑菜品', dishForm(dish));
+        }
+
+        function showCustomDishModal() {
+            showModal('自选菜', dishForm({}, true));
         }
 
         async function saveDish() {
@@ -592,6 +685,10 @@
 
             if (id) {
                 const index = dishes.findIndex(d => d.id === parseInt(id));
+                if (index === -1) {
+                    alert('这道菜已经被移除，请重新添加。');
+                    return;
+                }
                 dishes[index] = { ...dishes[index], name, emoji, category, time, ingredients };
             } else {
                 dishes.push({ id: nextId++, name, emoji, category, time, ingredients });
@@ -610,18 +707,6 @@
             await persistState();
             renderDishes();
             renderManageList();
-        }
-
-        // ===== 新增：自选菜功能 =====
-        function showCustomDishModal() {
-            showModal('✏️ 自选菜（临时）', `
-                <input type="text" id="custom-name" placeholder="菜名 如: 老婆爱吃的红烧肉" class="w-full px-3 py-2 border rounded-xl">
-                <input type="text" id="custom-emoji" placeholder="Emoji 如: ❤️" class="w-full px-3 py-2 border rounded-xl">
-                <input type="text" id="custom-time" placeholder="时间 如: 30分钟" class="w-full px-3 py-2 border rounded-xl">
-                <textarea id="custom-ingredients" placeholder="食材（可选）" class="w-full px-3 py-2 border rounded-xl" rows="2"></textarea>
-                <p class="text-xs text-gray-500">💡 自选菜只加入今日菜单，不会保存到菜品库</p>
-                <button onclick="addCustomDish()" class="w-full py-2 rounded-xl bg-gradient-to-r from-blue-400 to-indigo-400 text-white font-medium">加入今日菜单</button>
-            `);
         }
 
         async function addCustomDish() {
@@ -647,8 +732,7 @@
             showPage('menu');
         }
 
-        // PWA
-        if ('serviceWorker' in navigator) {
+        if ('serviceWorker' in navigator && !localFile) {
             navigator.serviceWorker.register('sw.js').catch(() => {});
         }
     </script>

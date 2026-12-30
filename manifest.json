@@ -4,8 +4,8 @@
   "description": "家庭点菜系统，解决每天吃什么的难题",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FF6B6B",
-  "theme_color": "#FF6B6B",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-192.svg",
