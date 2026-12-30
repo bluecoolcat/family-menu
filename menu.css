@@ -196,9 +196,23 @@ h2:focus { outline: none; }
 .manage-tools button { font-size: 14px; width: 44px; color: var(--olive); }
 .manage-tools .delete { color: #993e30; }
 #page-shopping { max-width: 760px; margin-inline: auto; }
+#shopping-list section + section { margin-top: 24px; }
+#shopping-list h3 {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 15px;
+    color: var(--muted);
+}
 .ingredient { display: flex; align-items: center; gap: 12px; cursor: pointer; padding-block: 12px; min-height: 52px; }
 .ingredient input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--olive); cursor: pointer; }
-.ingredient input:checked + span { color: var(--muted); text-decoration: line-through; }
+.ingredient strong { margin-left: auto; max-width: 54%; font-weight: 600; color: var(--olive); text-align: right; overflow-wrap: anywhere; }
+.ingredient input:checked ~ * { color: var(--muted); text-decoration: line-through; }
+.pending-row { display: flex; align-items: center; gap: 12px; padding-block: 4px; }
+.pending-row span { overflow-wrap: anywhere; }
+.pending-row button { min-width: 52px; margin-left: auto; color: var(--olive); }
+.pending-row + .pending-row { border-top: 1px solid var(--hairline); }
+.field-error { color: #993e30; overflow-wrap: anywhere; }
+.field textarea[aria-invalid="true"] { border-color: #993e30; }
 body.modal-open { overflow: hidden; }
 .scrim { position: fixed; z-index: 5; inset: 0; display: grid; place-items: end center; background: rgb(25 28 20 / 36%); }
 .sheet {
