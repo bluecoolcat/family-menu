@@ -3,11 +3,12 @@ const Shopping = (() => {
     const aliases = new Map(Object.entries({
         西红柿: '番茄', 洋柿子: '番茄', 马铃薯: '土豆', 洋芋: '土豆', 菜花: '花菜',
         胡罗卜: '胡萝卜',
-        葱花: '小葱', 香葱: '小葱', 葱: '小葱', 姜: '生姜', 姜片: '生姜', 姜丝: '生姜',
-        蒜: '大蒜', 蒜瓣: '大蒜', 蒜末: '大蒜', 蒜蓉: '大蒜',
+        葱花: '小葱', 香葱: '小葱', 小香葱: '小葱', 葱: '小葱', 姜: '生姜', 姜片: '生姜', 姜丝: '生姜', 姜末: '生姜',
+        蒜: '大蒜', 蒜瓣: '大蒜', 蒜末: '大蒜', 蒜蓉: '大蒜', 蒜头: '大蒜', 蒜泥: '大蒜',
         猪瘦肉: '瘦肉', 猪肉丝: '瘦肉', 肉丝: '瘦肉', 猪肉末: '肉末',
         食盐: '盐', 食用盐: '盐', 生抽酱油: '生抽', 老抽酱油: '老抽', 油: '食用油'
     }));
+    const extras = new Set(['大蒜', '小葱', '虾皮', '生姜', '大葱', '香菜', '小米辣']);
     const seasonings = new Set((
         '盐 海盐 糖 白糖 白砂糖 砂糖 冰糖 红糖 醋 白醋 陈醋 香醋 米醋 黑醋 酱油 生抽 老抽 ' +
         '料酒 黄酒 花雕酒 蚝油 鱼露 蒸鱼豉油 味精 鸡精 鸡粉 胡椒 胡椒粉 白胡椒粉 黑胡椒 黑胡椒粉 ' +
@@ -46,8 +47,8 @@ const Shopping = (() => {
 
     function parse(item) {
         const raw = String(item).normalize('NFKC').trim().replaceAll('⁄', '/');
-        const isSpice = /^调料\s*:/.test(raw);
-        const text = raw.replace(/^调料\s*:/, '').replace(/\s+/g, '').replace(/\(([^()]+)\)$/, '$1');
+        const tag = raw.match(/^(调料|辅料)\s*:/);
+        const text = raw.slice(tag ? tag[0].length : 0).replace(/\s+/g, '').replace(/\(([^()]+)\)$/, '$1');
         const end = text.match(suffix);
         const start = !end && text.match(prefix);
         let name = end ? end[1] : start ? start[3] : text;
@@ -60,11 +61,14 @@ const Shopping = (() => {
             unit = '';
             value = 0;
         }
-        const plain = name.replace(/(?:适量|少许|少量)$/, '');
-        if (isSpice || seasonings.has(aliases.get(plain) || plain)) name = plain;
-        name = aliases.get(name) || name;
-        if (isSpice || seasonings.has(name)) return { name, seasoning: true };
-        if (!unit) return { name };
+        const plain = name.replace(/(?:适量|少许|少量|若干)$/, '');
+        const canonical = aliases.get(plain) || plain;
+        // 旧菜谱有时把葱姜蒜标为调料。购物时仍需列出，并保留写明的用量。
+        const extra = extras.has(canonical) || (tag && tag[1] === '辅料');
+        if (!extra && (tag || seasonings.has(canonical))) return { name: canonical, seasoning: true };
+        name = extra ? canonical : (aliases.get(name) || name);
+        const part = extra ? { name, extra: true } : { name };
+        if (!unit) return part;
         if (units.has(unit)) {
             const [normalized, multiplier] = units.get(unit);
             value *= multiplier;
@@ -73,7 +77,12 @@ const Shopping = (() => {
         if (name === '鸡蛋' && ['枚', '只', '颗'].includes(unit)) unit = '个';
         if (['土豆', '番茄', '青椒', '茄子'].includes(name) && unit === '颗') unit = '个';
         if (name === '花菜' && unit === '棵') unit = '颗';
-        return { name, value, unit };
+        return { ...part, value, unit };
+    }
+
+    function validIngredient(raw) {
+        const part = parse(raw);
+        return !!(part.name && (part.unit || part.extra || part.seasoning));
     }
 
     function split(text) {
@@ -91,37 +100,44 @@ const Shopping = (() => {
         const items = split((dish.ingredients || []).join('，')).filter(s => s !== '食材待定');
         return items.map(raw => {
             const item = parse(raw);
-            if (!preset || item.unit || item.seasoning) return raw;
+            if (!preset || item.unit || item.seasoning || (item.extra && !extras.has(item.name))) return raw;
             return preset.ingredients.find(s => parse(s).name === item.name) || raw;
         });
     }
 
     function build(menu, presets = []) {
-        const food = new Map(), spices = new Set(), incomplete = [];
+        const food = new Map(), incomplete = [];
         menu.forEach((dish, index) => {
             const items = ingredientsFor(dish, presets);
             const missing = [];
             for (const raw of items) {
-                const { name, unit, value, seasoning } = parse(raw);
-                if (!name) continue;
-                if (seasoning) {
-                    spices.add(name);
-                } else if (!unit) {
+                const { name, unit, value, seasoning, extra } = parse(raw);
+                if (!name || seasoning) continue;
+                if (!unit && !extra) {
                     missing.push(name);
-                } else {
-                    if (!food.has(name)) food.set(name, new Map());
-                    const amounts = food.get(name);
-                    amounts.set(unit, (amounts.get(unit) || 0) + value);
+                    continue;
                 }
+                if (!food.has(name)) food.set(name, { amounts: new Map(), extra: false });
+                const entry = food.get(name);
+                if (extra) entry.extra = true;
+                if (unit) entry.amounts.set(unit, (entry.amounts.get(unit) || 0) + value);
             }
             if (!items.length || missing.length) incomplete.push({ index, dish: dish.name, missing });
         });
         // 计数和称重可并列在同一行，不假定每个食材的重量。
-        const rows = Array.from(food, ([name, amounts]) => ({
-            name,
-            amount: Array.from(amounts, ([unit, value]) => Number(value.toFixed(4)) + unit).join(' + ')
-        }));
-        return { rows, spices: [...spices].filter(name => !food.has(name)), incomplete };
+        const rows = [], sides = [];
+        for (const [name, { amounts, extra }] of food) {
+            const amount = Array.from(amounts, ([unit, value]) => Number(value.toFixed(4)) + unit).join(' + ');
+            (extra ? sides : rows).push({ name, amount });
+        }
+        return { rows, sides, incomplete };
+    }
+
+    function groups(list) {
+        return [
+            { title: '主料', items: list.rows },
+            { title: '辅料', items: list.sides }
+        ].filter(group => group.items.length);
     }
 
     function pendingText(entry) {
@@ -130,12 +146,15 @@ const Shopping = (() => {
 
     function format(menu, list) {
         const lines = ['今日菜单：' + menu.map(d => d.name).join('、'), '', '购物清单：'];
-        for (const row of list.rows) lines.push(row.name + ' ' + row.amount);
-        if (list.spices.length) lines.push('', '调料：' + list.spices.join('、'));
+        for (const group of groups(list)) {
+            lines.push('', group.title + '：');
+            for (const row of group.items) lines.push(row.amount ? row.name + ' ' + row.amount : row.name);
+        }
+        if (!list.rows.length && !list.sides.length && !list.incomplete.length) lines.push('暂无需要购买的食材。');
         if (list.incomplete.length) lines.push('', '待补充：' + list.incomplete.map(pendingText).join('、'));
         return lines.join('\n');
     }
 
-    return { parse, split, ingredientsFor, build, format, pendingText };
+    return { parse, split, validIngredient, ingredientsFor, build, groups, format, pendingText };
 })();
 if (typeof module !== 'undefined') module.exports = Shopping;

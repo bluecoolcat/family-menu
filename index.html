@@ -579,7 +579,7 @@
             const host = $('shopping-list');
             const checked = new Set(Array.from(host.querySelectorAll('input'))
                 .filter(input => input.checked).map(input => input.dataset.key));
-            const { rows, spices, incomplete } = Shopping.build(todayMenu, defaultDishes);
+            const list = Shopping.build(todayMenu, defaultDishes);
             $('copy-list').disabled = todayMenu.length === 0;
             if (!todayMenu.length) {
                 host.innerHTML = '<p class="empty">点好菜后，就能在这里查看需要购买的食材。</p>';
@@ -596,18 +596,19 @@
                 </label>`;
             }
 
-            const food = rows.map(({ name, amount }, i) => row(name, amount, i)).join('');
-            const seasonings = spices.map((name, i) => row(name, '', rows.length + i)).join('');
-            const pending = incomplete.map(entry => `
+            let index = 0;
+            const sections = Shopping.groups(list).map(group => {
+                const items = group.items.map(item => row(item.name, item.amount, index++)).join('');
+                return `<section><h3>${group.title}</h3>${items}</section>`;
+            }).join('');
+            const pending = list.incomplete.map(entry => `
                 <div class="pending-row">
                     <span>${escapeHTML(Shopping.pendingText(entry))}</span>
                     <button type="button" onclick="completeIngredients(${entry.index})">补充</button>
                 </div>`).join('');
 
-            host.innerHTML = `
-                ${food ? `<section><h3>食材</h3>${food}</section>` : ''}
-                ${seasonings ? `<section><h3>调料</h3>${seasonings}</section>` : ''}
-                ${pending ? `<section><h3>待补充</h3>${pending}</section>` : ''}`;
+            host.innerHTML = sections + (pending ? `<section><h3>待补充</h3>${pending}</section>` : '')
+                || '<p class="empty">暂无需要购买的食材。</p>';
         }
 
         async function copyShoppingList() {
@@ -717,8 +718,8 @@
 
         function ingredientsField(id, ingredients) {
             return `<label class="field">食材及用量
-                <textarea id="${id}" rows="3" aria-describedby="ingredient-help ingredient-error" placeholder="番茄2个，鸡蛋3个，盐，生抽">${escapeHTML(ingredients.join('，'))}</textarea>
-                <span class="note" id="ingredient-help">每种食材写上数量或重量，用逗号或换行分隔。调料只写名称即可，不常见的可写“调料：沙茶酱”。</span>
+                <textarea id="${id}" rows="3" aria-describedby="ingredient-help ingredient-error" placeholder="番茄2个，鸡蛋3个，小葱1根，盐">${escapeHTML(ingredients.join('，'))}</textarea>
+                <span class="note" id="ingredient-help">用逗号或换行分隔，主料请写明用量。葱姜蒜、虾皮等自动归入辅料，也可写“辅料：海米10克”。盐、生抽等常备调料不进清单。</span>
                 <span class="field-error" id="ingredient-error" role="alert" hidden></span>
             </label>`;
         }
@@ -726,10 +727,7 @@
         function readIngredients(id, required = false) {
             const field = $(id);
             const items = Shopping.split(field.value);
-            const invalid = items.find(item => {
-                const parsed = Shopping.parse(item);
-                return !parsed.name || (!parsed.unit && !parsed.seasoning);
-            });
+            const invalid = items.find(item => !Shopping.validIngredient(item));
             if (!invalid && (!required || items.length)) return items;
             const error = $('ingredient-error');
             error.textContent = invalid
