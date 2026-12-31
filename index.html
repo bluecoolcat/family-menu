@@ -719,7 +719,7 @@
         function ingredientsField(id, ingredients) {
             return `<label class="field">食材及用量
                 <textarea id="${id}" rows="3" aria-describedby="ingredient-help ingredient-error" placeholder="番茄2个，鸡蛋3个，小葱1根，盐">${escapeHTML(ingredients.join('，'))}</textarea>
-                <span class="note" id="ingredient-help">用逗号或换行分隔，主料请写明用量。葱姜蒜、虾皮等自动归入辅料，也可写“辅料：海米10克”。盐、生抽等常备调料不进清单。</span>
+                <span class="note" id="ingredient-help">用逗号或换行分隔，主料请写明用量。鸡蛋、葱姜蒜、虾皮等自动归入辅料，也可写“辅料：海米10克”。盐、生抽等常备调料不进清单。</span>
                 <span class="field-error" id="ingredient-error" role="alert" hidden></span>
             </label>`;
         }

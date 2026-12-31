@@ -21,11 +21,11 @@ test('52 道预置菜都有明确用量，单选和全选都能合计', () => {
     const amounts = Object.fromEntries(rows.map(row => [row.name, row.amount]));
     assert.equal(Object.keys(amounts).length, rows.length);
     assert.equal(amounts.排骨, '800克');
-    assert.equal(amounts.鸡蛋, '17个');
+    assert.equal(amounts.番茄, '3个');
     assert.equal(amounts.五花肉, '1600克');
     assert.equal(amounts.青椒, '6个');
     assert.deepEqual(Object.fromEntries(sides.map(row => [row.name, row.amount])), {
-        小葱: '28根', 大蒜: '36瓣', 生姜: '210克', 虾皮: '10克'
+        鸡蛋: '17个', 小葱: '28根', 大蒜: '36瓣', 生姜: '210克', 虾皮: '10克'
     });
     assert.ok(sides.every(row => !(row.name in amounts)));
 });
@@ -46,10 +46,9 @@ test('换算兼容单位，别名合并，数量和重量保留在同一行', ()
     ]);
     assert.deepEqual(list.rows, [
         { name: '排骨', amount: '700克' },
-        { name: '鸡蛋', amount: '3个' },
         { name: '番茄', amount: '2个 + 300克' }
     ]);
-    assert.deepEqual(list.sides, []);
+    assert.deepEqual(list.sides, [{ name: '鸡蛋', amount: '3个' }]);
     assert.deepEqual(list.incomplete, []);
 });
 
@@ -60,9 +59,10 @@ test('旧菜谱只补缺少的用量，适配葱姜蒜和生抽老抽', () => {
     assert.deepEqual(list.incomplete, []);
     assert.deepEqual(list.rows[0], { name: '鲫鱼', amount: '2条' });
     assert.deepEqual(list.sides, [
-        { name: '小葱', amount: '2根' }, { name: '生姜', amount: '10克' }, { name: '大蒜', amount: '2瓣' }
+        { name: '小葱', amount: '2根' }, { name: '生姜', amount: '10克' }, { name: '大蒜', amount: '2瓣' },
+        { name: '鸡蛋', amount: '2个' }
     ]);
-    assert.equal(list.rows.at(-1).amount, '2个');
+    assert.equal(list.rows.at(-1).name, '番茄');
     assert.equal(soup.ingredients[2], '葱花');
 });
 
@@ -87,8 +87,8 @@ test('调料不进清单，辅料别名合计，菜谱原文和用量不变', ()
     const list = Shopping.build(menu);
     assert.deepEqual(list.incomplete, []);
     assert.deepEqual(Shopping.format(menu, list).split('\n'), [
-        '今日菜单：炒菜、做汤', '', '购物清单：', '', '主料：', '青菜 300克', '鸡蛋 2个',
-        '', '辅料：', '小葱 3根', '生姜 20克', '大蒜 3瓣', '虾皮 5克'
+        '今日菜单：炒菜、做汤', '', '购物清单：', '', '主料：', '青菜 300克',
+        '', '辅料：', '小葱 3根', '生姜 20克', '大蒜 3瓣', '鸡蛋 2个', '虾皮 5克'
     ]);
     assert.equal(JSON.stringify(menu), before);
 });
@@ -119,4 +119,23 @@ test('只有常备调料时不显示空分组或缺用量提示，只有辅料�
 test('手动指定要买的辅料不被预置配方里的同名调料覆盖', () => {
     const dish = { ...presets[5], ingredients: ['排骨500克', '辅料：芝麻', '糖醋汁'] };
     assert.deepEqual(Shopping.build([dish], presets).sides, [{name:'芝麻', amount:''}]);
+});
+
+test('番茄炒蛋加番茄鸡蛋汤，番茄固定为主料，鸡蛋和小葱固定为辅料', () => {
+    const dishes = [presets[0], presets[7]];
+    for (const dish of dishes) {
+        const list = Shopping.build([dish], presets);
+        assert.deepEqual(list.rows.map(r => r.name), ['番茄']);
+        assert.deepEqual(list.sides.map(r => r.name), ['鸡蛋', '小葱']);
+    }
+    const list = Shopping.build(dishes, presets);
+    assert.deepEqual(list.rows, [{ name: '番茄', amount: '3个' }]);
+    assert.deepEqual(list.sides, [{ name: '鸡蛋', amount: '4个' }, { name: '小葱', amount: '2根' }]);
+});
+
+test('干辣椒默认不采购，明确标为辅料时照常列出', () => {
+    const dish = { name: '炒花菜', ingredients: ['花菜1颗', '干辣椒3个'] };
+    assert.deepEqual(Shopping.build([dish]).sides, []);
+    dish.ingredients[1] = '辅料：干辣椒3个';
+    assert.deepEqual(Shopping.build([dish]).sides, [{name:'干辣椒', amount:'3个'}]);
 });
