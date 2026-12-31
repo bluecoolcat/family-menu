@@ -14,7 +14,7 @@ test('52 道预置菜都有明确用量，单选和全选都能合计', () => {
     for (const dish of presets) {
         const { rows, sides, incomplete } = Shopping.build([dish]);
         assert.deepEqual(incomplete, [], dish.name);
-        assert.ok(rows.length, dish.name);
+        assert.ok(rows.length + sides.length > 0, dish.name);
         for (const row of [...rows, ...sides]) assert.ok(parseFloat(row.amount) > 0, row.name);
     }
     const { rows, sides } = Shopping.build(presets);
@@ -25,7 +25,7 @@ test('52 道预置菜都有明确用量，单选和全选都能合计', () => {
     assert.equal(amounts.五花肉, '1600克');
     assert.equal(amounts.青椒, '6个');
     assert.deepEqual(Object.fromEntries(sides.map(row => [row.name, row.amount])), {
-        鸡蛋: '17个', 小葱: '28根', 大蒜: '36瓣', 生姜: '210克', 虾皮: '10克'
+        鸡蛋: '17个', 小葱: '28根', 大蒜: '36瓣', 生姜: '210克', 紫菜: '5克', 虾皮: '10克'
     });
     assert.ok(sides.every(row => !(row.name in amounts)));
 });
@@ -138,4 +138,18 @@ test('干辣椒默认不采购，明确标为辅料时照常列出', () => {
     assert.deepEqual(Shopping.build([dish]).sides, []);
     dish.ingredients[1] = '辅料：干辣椒3个';
     assert.deepEqual(Shopping.build([dish]).sides, [{name:'干辣椒', amount:'3个'}]);
+});
+
+test('紫菜蛋花汤只有辅料，多份紫菜合并并保留用量，复制时不留空主料栏', () => {
+    const soup = presets.find(d => d.name === '紫菜蛋花汤');
+    const menu = [soup, soup];
+    const list = Shopping.build(menu, presets);
+    assert.deepEqual(list.rows, []);
+    assert.deepEqual(list.sides, [
+        { name: '紫菜', amount: '10克' }, { name: '鸡蛋', amount: '4个' }, { name: '虾皮', amount: '20克' }
+    ]);
+    assert.deepEqual(Shopping.groups(list).map(g => g.title), ['辅料']);
+    const text = Shopping.format(menu, list);
+    assert.doesNotMatch(text, /主料|待补充|暂无/);
+    assert.match(text, /辅料：\n紫菜 10克\n鸡蛋 4个\n虾皮 20克/);
 });
