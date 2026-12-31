@@ -9,8 +9,8 @@ const Shopping = require('../shopping.js');
 const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
 const presets = runInNewContext(html.match(/const defaultDishes = (\[[\s\S]*?\n\s*\]);/)[1]);
 
-test('20 道预置菜都有明确用量，单选和全选都能合计', () => {
-    assert.equal(presets.length, 20);
+test('52 道预置菜都有明确用量，单选和全选都能合计', () => {
+    assert.equal(presets.length, 52);
     for (const dish of presets) {
         const { rows, incomplete } = Shopping.build([dish]);
         assert.deepEqual(incomplete, [], dish.name);
@@ -21,9 +21,9 @@ test('20 道预置菜都有明确用量，单选和全选都能合计', () => {
     const amounts = Object.fromEntries(rows.map(row => [row.name, row.amount]));
     assert.equal(Object.keys(amounts).length, rows.length);
     assert.equal(amounts.排骨, '800克');
-    assert.equal(amounts.鸡蛋, '8个');
-    assert.equal(amounts.五花肉, '600克');
-    assert.equal(amounts.青椒, '5个');
+    assert.equal(amounts.鸡蛋, '17个');
+    assert.equal(amounts.五花肉, '1600克');
+    assert.equal(amounts.青椒, '6个');
     assert.equal(spices.filter(s => s === '生抽').length, 1);
 });
 

@@ -67,9 +67,10 @@
             </div>
             <div class="categories" role="group" aria-label="菜品分类">
                 <button class="category-btn" onclick="filterCategory('all')" data-cat="all" aria-pressed="true">全部</button>
-                <button class="category-btn" onclick="filterCategory('quick')" data-cat="quick" aria-pressed="false">快手菜</button>
-                <button class="category-btn" onclick="filterCategory('weekend')" data-cat="weekend" aria-pressed="false">周末菜</button>
+                <button class="category-btn" onclick="filterCategory('meat')" data-cat="meat" aria-pressed="false">荤菜</button>
+                <button class="category-btn" onclick="filterCategory('veg')" data-cat="veg" aria-pressed="false">素菜</button>
                 <button class="category-btn" onclick="filterCategory('soup')" data-cat="soup" aria-pressed="false">汤羹</button>
+                <button class="category-btn" onclick="filterCategory('deli')" data-cat="deli" aria-pressed="false">熟菜</button>
                 <button class="category-btn" onclick="filterCategory('staple')" data-cat="staple" aria-pressed="false">主食</button>
             </div>
             <div id="dishes-grid"></div>
@@ -106,29 +107,62 @@
         </section>
     </div>
     <script src="shopping.js"></script>
+    <script src="catalog.js"></script>
     <script>
         // 预置菜品
         const defaultDishes = [
-            { id: 1, name: '番茄炒蛋', emoji: '🍅', category: 'quick', time: '10分钟', ingredients: ['番茄2个', '鸡蛋3个', '小葱1根'] },
-            { id: 2, name: '红烧肉', emoji: '🥩', category: 'weekend', time: '60分钟', ingredients: ['五花肉500克', '冰糖', '生抽', '老抽'] },
-            { id: 3, name: '青椒肉丝', emoji: '🫑', category: 'quick', time: '15分钟', ingredients: ['青椒3个', '瘦肉200克', '大蒜2瓣'] },
-            { id: 4, name: '麻婆豆腐', emoji: '🍮', category: 'quick', time: '15分钟', ingredients: ['嫩豆腐1盒', '肉末100克', '豆瓣酱'] },
-            { id: 5, name: '红烧鲫鱼', emoji: '🐟', category: 'weekend', time: '25分钟', ingredients: ['鲫鱼1条', '小葱1根', '生姜10克', '大蒜2瓣', '生抽', '老抽'] },
-            { id: 6, name: '糖醋排骨', emoji: '🍖', category: 'weekend', time: '45分钟', ingredients: ['排骨500克', '糖醋汁', '芝麻'] },
-            { id: 7, name: '炒花菜', emoji: '🥦', category: 'quick', time: '10分钟', ingredients: ['花菜1颗', '五花肉100克', '干辣椒'] },
+            { id: 1, name: '番茄炒蛋', emoji: '🍅', category: 'veg', time: '10分钟', ingredients: ['番茄2个', '鸡蛋3个', '小葱1根'] },
+            { id: 2, name: '红烧肉', emoji: '🥩', category: 'meat', time: '60分钟', ingredients: ['五花肉500克', '冰糖', '生抽', '老抽'] },
+            { id: 3, name: '青椒肉丝', emoji: '🫑', category: 'meat', time: '15分钟', ingredients: ['青椒3个', '瘦肉200克', '大蒜2瓣'] },
+            { id: 4, name: '麻婆豆腐', emoji: '🍮', category: 'meat', time: '15分钟', ingredients: ['嫩豆腐1盒', '肉末100克', '豆瓣酱'] },
+            { id: 5, name: '红烧鲫鱼', emoji: '🐟', category: 'meat', time: '25分钟', ingredients: ['鲫鱼1条', '小葱1根', '生姜10克', '大蒜2瓣', '生抽', '老抽'] },
+            { id: 6, name: '糖醋排骨', emoji: '🍖', category: 'meat', time: '45分钟', ingredients: ['排骨500克', '糖醋汁', '芝麻'] },
+            { id: 7, name: '炒花菜', emoji: '🥦', category: 'meat', time: '10分钟', ingredients: ['花菜1颗', '五花肉100克', '干辣椒'] },
             { id: 8, name: '番茄鸡蛋汤', emoji: '🥣', category: 'soup', time: '10分钟', ingredients: ['番茄1个', '鸡蛋1个', '小葱1根'] },
             { id: 9, name: '紫菜蛋花汤', emoji: '🍲', category: 'soup', time: '5分钟', ingredients: ['紫菜5克', '鸡蛋2个', '虾皮10克'] },
             { id: 10, name: '蛋炒饭', emoji: '🍚', category: 'staple', time: '10分钟', ingredients: ['米饭2碗', '鸡蛋2个', '小葱1根'] },
-            { id: 11, name: '宫保鸡丁', emoji: '🍗', category: 'quick', time: '20分钟', ingredients: ['鸡胸肉300克', '花生米50克', '干辣椒'] },
-            { id: 12, name: '可乐鸡翅', emoji: '🍖', category: 'weekend', time: '30分钟', ingredients: ['鸡翅10个', '可乐1罐', '生抽'] },
-            { id: 13, name: '酸辣土豆丝', emoji: '🥔', category: 'quick', time: '10分钟', ingredients: ['土豆2个', '干辣椒', '醋'] },
+            { id: 11, name: '宫保鸡丁', emoji: '🍗', category: 'meat', time: '20分钟', ingredients: ['鸡胸肉300克', '花生米50克', '干辣椒'] },
+            { id: 12, name: '可乐鸡翅', emoji: '🍖', category: 'meat', time: '30分钟', ingredients: ['鸡翅10个', '可乐1罐', '生抽'] },
+            { id: 13, name: '酸辣土豆丝', emoji: '🥔', category: 'veg', time: '10分钟', ingredients: ['土豆2个', '干辣椒', '醋'] },
             { id: 14, name: '玉米排骨汤', emoji: '🌽', category: 'soup', time: '60分钟', ingredients: ['排骨300克', '玉米1根', '胡萝卜1根'] },
-            { id: 15, name: '豆芽炒牛肉', emoji: '🥩', category: 'quick', time: '15分钟', ingredients: ['牛肉200克', '绿豆芽250克', '青椒1个'] },
-            { id: 16, name: '雪菜炒笋', emoji: '🎋', category: 'quick', time: '15分钟', ingredients: ['雪菜100克', '春笋200克', '瘦肉100克'] },
-            { id: 17, name: '地三鲜', emoji: '🍆', category: 'quick', time: '20分钟', ingredients: ['茄子1个', '土豆1个', '青椒1个'] },
+            { id: 15, name: '豆芽炒牛肉', emoji: '🥩', category: 'meat', time: '15分钟', ingredients: ['牛肉200克', '绿豆芽250克', '青椒1个'] },
+            { id: 16, name: '雪菜炒笋', emoji: '🎋', category: 'meat', time: '15分钟', ingredients: ['雪菜100克', '春笋200克', '瘦肉100克'] },
+            { id: 17, name: '地三鲜', emoji: '🍆', category: 'veg', time: '20分钟', ingredients: ['茄子1个', '土豆1个', '青椒1个'] },
             { id: 18, name: '腌笃鲜', emoji: '🍲', category: 'soup', time: '90分钟', ingredients: ['咸肉150克', '鲜肉250克', '春笋300克', '百叶结150克'] },
-            { id: 19, name: '红烧鱼块', emoji: '🐟', category: 'weekend', time: '30分钟', ingredients: ['草鱼块500克', '小葱1根', '生姜10克', '大蒜2瓣', '豆瓣酱'] },
-            { id: 20, name: '水煮虾', emoji: '🦐', category: 'quick', time: '10分钟', ingredients: ['基围虾500克', '生姜10克', '料酒'] }
+            { id: 19, name: '红烧鱼块', emoji: '🐟', category: 'meat', time: '30分钟', ingredients: ['草鱼块500克', '小葱1根', '生姜10克', '大蒜2瓣', '豆瓣酱'] },
+            { id: 20, name: '水煮虾', emoji: '🦐', category: 'meat', time: '10分钟', ingredients: ['基围虾500克', '生姜10克', '料酒'] },
+            { id: 21, name: '水煮肉片', emoji: '🥩', category: 'meat', time: '30分钟', ingredients: ['瘦肉300克', '绿豆芽200克', '大白菜200克', '大蒜4瓣', '小葱2根', '豆瓣酱', '干辣椒', '花椒', '淀粉'], catalogVersion: 2 },
+            { id: 22, name: '笋干烧肉', emoji: '🥩', category: 'meat', time: '75分钟', ingredients: ['五花肉500克', '笋干100克', '生姜15克', '料酒', '生抽', '老抽', '冰糖'], catalogVersion: 2 },
+            { id: 23, name: '咸肉煨笋', emoji: '🎋', category: 'meat', time: '50分钟', ingredients: ['咸肉200克', '春笋400克', '生姜10克', '小葱1根', '料酒'], catalogVersion: 2 },
+            { id: 24, name: '韭菜炒鸡蛋', emoji: '🍳', category: 'veg', time: '10分钟', ingredients: ['韭菜200克', '鸡蛋3个', '盐'], catalogVersion: 2 },
+            { id: 25, name: '红烧昂刺鱼', emoji: '🐟', category: 'meat', time: '25分钟', ingredients: ['昂刺鱼500克', '生姜15克', '大蒜3瓣', '小葱2根', '料酒', '生抽', '老抽', '白糖'], catalogVersion: 2 },
+            { id: 26, name: '昂刺鱼烧豆腐', emoji: '🐟', category: 'meat', time: '30分钟', ingredients: ['昂刺鱼500克', '嫩豆腐1盒', '生姜15克', '小葱2根', '料酒', '生抽'], catalogVersion: 2 },
+            { id: 27, name: '清蒸鲫鱼', emoji: '🐟', category: 'meat', time: '20分钟', ingredients: ['鲫鱼1条', '生姜15克', '小葱2根', '料酒', '蒸鱼豉油'], catalogVersion: 2 },
+            { id: 28, name: '茭白炒肉丝', emoji: '🥢', category: 'meat', time: '15分钟', ingredients: ['茭白300克', '瘦肉150克', '青椒1个', '生抽', '淀粉'], catalogVersion: 2 },
+            { id: 29, name: '丝瓜蛋汤', emoji: '🥣', category: 'soup', time: '10分钟', ingredients: ['丝瓜1根', '鸡蛋2个', '小葱1根', '盐'], catalogVersion: 2 },
+            { id: 30, name: '丝瓜炒毛豆子', emoji: '🫛', category: 'veg', time: '15分钟', ingredients: ['丝瓜1根', '毛豆子150克', '大蒜2瓣', '盐'], catalogVersion: 2 },
+            { id: 31, name: '肉饼蒸蛋', emoji: '🥚', category: 'meat', time: '20分钟', ingredients: ['肉末250克', '鸡蛋1个', '小葱1根', '生抽', '料酒'], catalogVersion: 2 },
+            { id: 32, name: '油面筋塞肉', emoji: '🍲', category: 'meat', time: '35分钟', ingredients: ['油面筋8个', '肉末300克', '生姜10克', '小葱2根', '生抽', '老抽', '白糖'], catalogVersion: 2 },
+            { id: 33, name: '百叶包肉', emoji: '🥢', category: 'meat', time: '40分钟', ingredients: ['百叶4张', '肉末300克', '生姜10克', '小葱2根', '青菜150克', '生抽', '料酒'], catalogVersion: 2 },
+            { id: 34, name: '砂锅鱼头豆腐汤', emoji: '🍲', category: 'soup', time: '45分钟', ingredients: ['花鲢鱼头1个', '嫩豆腐1盒', '生姜20克', '小葱2根', '料酒', '盐', '白胡椒粉'], catalogVersion: 2 },
+            { id: 35, name: '宜兴乌米饭', emoji: '🍚', category: 'staple', time: '40分钟', ingredients: ['乌饭米300克', '白糖'], catalogVersion: 2 },
+            { id: 36, name: '咸肉菜饭', emoji: '🍚', category: 'staple', time: '40分钟', ingredients: ['大米300克', '咸肉150克', '青菜300克', '猪油'], catalogVersion: 2 },
+            { id: 37, name: '红烧带鱼', emoji: '🐟', category: 'meat', time: '30分钟', ingredients: ['带鱼500克', '生姜15克', '大蒜3瓣', '小葱2根', '生抽', '老抽', '料酒', '白糖'], catalogVersion: 2 },
+            { id: 38, name: '清蒸蟹', emoji: '🦀', category: 'meat', time: '25分钟', ingredients: ['大闸蟹4只', '生姜20克', '香醋'], catalogVersion: 2 },
+            { id: 39, name: '清炒菠菜', emoji: '🥬', category: 'veg', time: '8分钟', ingredients: ['菠菜400克', '大蒜2瓣', '盐'], catalogVersion: 2 },
+            { id: 40, name: '炒青菜', emoji: '🥬', category: 'veg', time: '8分钟', ingredients: ['青菜400克', '大蒜2瓣', '盐'], catalogVersion: 2 },
+            { id: 41, name: '炒大白菜', emoji: '🥬', category: 'veg', time: '10分钟', ingredients: ['大白菜500克', '大蒜2瓣', '盐'], catalogVersion: 2 },
+            { id: 42, name: '卤牛肉', emoji: '🥩', category: 'deli', time: '卤菜店', ingredients: ['卤牛肉300克'], catalogVersion: 2 },
+            { id: 43, name: '夫妻肺片', emoji: '🌶️', category: 'deli', time: '卤菜店', ingredients: ['夫妻肺片300克'], catalogVersion: 2 },
+            { id: 44, name: '红烧鸡块', emoji: '🍗', category: 'meat', time: '40分钟', ingredients: ['鸡块750克', '生姜20克', '大蒜3瓣', '小葱2根', '料酒', '生抽', '老抽', '冰糖'], catalogVersion: 2 },
+            { id: 45, name: '白斩鸡', emoji: '🍗', category: 'deli', time: '卤菜店', ingredients: ['白斩鸡半只'], catalogVersion: 2 },
+            { id: 46, name: '笋烧肉', emoji: '🎋', category: 'meat', time: '60分钟', ingredients: ['五花肉500克', '春笋400克', '生姜15克', '小葱1根', '料酒', '生抽', '老抽', '冰糖'], catalogVersion: 2 },
+            { id: 47, name: '南京烤鸭', emoji: '🦆', category: 'deli', time: '卤菜店', ingredients: ['南京烤鸭半只'], catalogVersion: 2 },
+            { id: 48, name: '炒卷心菜', emoji: '🥬', category: 'veg', time: '10分钟', ingredients: ['卷心菜400克', '大蒜2瓣', '盐'], catalogVersion: 2 },
+            { id: 49, name: '烧长豆', emoji: '🫛', category: 'veg', time: '15分钟', ingredients: ['长豆角400克', '大蒜2瓣', '生抽', '白糖'], catalogVersion: 2 },
+            { id: 50, name: '炒茄子', emoji: '🍆', category: 'veg', time: '12分钟', ingredients: ['茄子400克', '大蒜2瓣', '生抽', '小葱1根'], catalogVersion: 2 },
+            { id: 51, name: '黄瓜炒蛋', emoji: '🥒', category: 'veg', time: '10分钟', ingredients: ['黄瓜1根', '鸡蛋3个', '盐'], catalogVersion: 2 },
+            { id: 52, name: '拌黄瓜', emoji: '🥒', category: 'veg', time: '5分钟', ingredients: ['黄瓜2根', '大蒜3瓣', '香醋', '生抽', '香油'], catalogVersion: 2 }
         ];
 
         const STORAGE_KEYS = {
@@ -142,7 +176,7 @@
         const SYNC_COOLDOWN_MS = 1500;
 
         // 菜品库可增删编辑，默认菜谱留作旧数据的用量参照。
-        let dishes = readJSON(STORAGE_KEYS.dishes, defaultDishes.slice());
+        let dishes = Catalog.upgrade(readJSON(STORAGE_KEYS.dishes, defaultDishes.slice()), defaultDishes);
         let todayMenu = readJSON(STORAGE_KEYS.todayMenu, []);
         let menuHistory = readJSON(STORAGE_KEYS.history, []);
         let selectedDishes = new Set();
@@ -151,6 +185,7 @@
         let nextId = Math.max(...dishes.map(d => d.id), 0) + 1;
         let syncInitialized = false;
         let syncInFlight = false;
+        let syncQueued = false;
         let syncRequestInFlight = null;
         let lastSharedStateHash = '';
         let lastSyncStartedAt = 0;
@@ -192,17 +227,17 @@
         }
 
         function applySharedState(state) {
-            dishes = Array.isArray(state.dishes) && state.dishes.length > 0 ? state.dishes : defaultDishes.slice();
+            dishes = Array.isArray(state.dishes) ? Catalog.upgrade(state.dishes, defaultDishes) : defaultDishes.slice();
             todayMenu = Array.isArray(state.todayMenu) ? state.todayMenu : [];
             menuHistory = Array.isArray(state.history) ? state.history : [];
             // 另一端删菜时，去掉本地尚未提交的失效选择。
-            const validIds = new Set(dishes.map(d => d.id));
+            const validIds = new Set(dishes.filter(d => !d.hidden).map(d => d.id));
             for (const id of selectedDishes) {
                 if (!validIds.has(id)) selectedDishes.delete(id);
             }
             nextId = Math.max(...dishes.map(d => d.id), 0) + 1;
             stateUpdatedAt = getStateTimestamp(state);
-            lastSharedStateHash = getStateHash();
+            lastSharedStateHash = getStateHash(state);
             saveLocalState();
         }
 
@@ -225,17 +260,26 @@
         }
 
         async function pushSharedState() {
-            if (localFile || syncInFlight) return;
+            if (localFile) return;
+            if (syncInFlight) {
+                syncQueued = true;
+                return;
+            }
             syncInFlight = true;
             try {
-                lastSharedStateHash = getStateHash();
-                await fetch(SYNC_ENDPOINT, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(getSharedState())
-                });
+                // 快速连续隐藏多道菜时，前一笔返回后再提交最新的一份。
+                do {
+                    syncQueued = false;
+                    lastSharedStateHash = getStateHash();
+                    const response = await fetch(SYNC_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(getSharedState())
+                    });
+                    if (!response.ok) throw new Error('同步失败');
+                } while (syncQueued);
             } catch {
-                // Keep local state if cloud sync is not configured yet.
+                alert('改动已保存在本机，暂时未能同步给家人。');
             } finally {
                 syncInFlight = false;
             }
@@ -244,6 +288,7 @@
         async function syncStateFromCloud() {
             try {
                 const remoteState = await pullSharedState();
+                if (syncInFlight) return false;
                 if (remoteState) {
                     const remoteUpdatedAt = getStateTimestamp(remoteState);
                     if (remoteUpdatedAt < stateUpdatedAt) {
@@ -261,9 +306,7 @@
                     await pushSharedState();
                 }
             } catch {
-                if (!syncInitialized && hasLocalChangesToShare()) {
-                    await pushSharedState();
-                }
+                // 未读到最新家庭菜单时，不用旧缓存覆盖云端。
             } finally {
                 syncInitialized = true;
             }
@@ -271,7 +314,7 @@
         }
 
         async function persistState() {
-            stateUpdatedAt = Date.now();
+            stateUpdatedAt = Math.max(Date.now(), stateUpdatedAt + 1);
             saveLocalState();
             lastSharedStateHash = getStateHash();
             await pushSharedState();
@@ -350,11 +393,11 @@
             window.addEventListener('pageshow', syncAndRenderCurrentPage);
         }
 
-        const labels = { quick: '快手菜', weekend: '周末菜', soup: '汤羹', staple: '主食' };
+        const labels = Object.fromEntries(Catalog.categories.map(c => [c.id, c.name]));
 
-        // 照片只用于展示，既不改写旧菜品，也不把图片传给同步接口。
-        const originals = new Map(defaultDishes.filter(d => d.id <= 20)
-            .map(dish => [dish.name, { id: dish.id, emoji: dish.emoji }]));
+        // 预置照片通过菜名匹配。家庭自己上传的缩略图优先显示。
+        const originals = new Map(defaultDishes
+            .map(dish => [dish.name, dish]));
         const $ = id => document.getElementById(id);
         const icon = key => `<svg aria-hidden="true"><use href="#i-${key}"/></svg>`;
         const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -372,8 +415,10 @@
         }, true);
 
         function dishPhoto(dish) {
+            const uploaded = Catalog.photoOf(dish, dishes);
+            if (uploaded) return '<span class="photo"><img src="' + uploaded + '" loading="lazy" alt=""></span>';
             const preset = originals.get(dish.name);
-            if (preset && (!dish.emoji || dish.emoji === preset.emoji || dish.emoji === '🍽️')) {
+            if (preset && (preset.catalogVersion === 2 || !dish.emoji || dish.emoji === preset.emoji || dish.emoji === '🍽️')) {
                 return `<span class="photo"><img src="images/dish-${preset.id}.webp" loading="lazy" alt=""></span>`;
             }
             const mark = dish.emoji && dish.emoji !== '🍽️' ? escapeHTML(dish.emoji) : icon('dishes');
@@ -415,10 +460,16 @@
             syncAndRenderCurrentPage();
         }
 
+        function groupedDishes(items, category, render) {
+            return Catalog.sections(items, defaultDishes, category).map(group =>
+                '<h3 class="dish-group">' + group.name + '<span>' + group.entries.length + ' 道</span></h3>' +
+                group.entries.map(({dish}) => render(dish)).join('')
+            ).join('');
+        }
+
         function renderDishes() {
             const grid = $('dishes-grid');
-            const filtered = currentCategory === 'all' ? dishes : dishes.filter(d => d.category === currentCategory);
-            grid.innerHTML = filtered.map(dish => `
+            grid.innerHTML = groupedDishes(dishes.filter(d => !d.hidden), currentCategory, dish => `
                 <button class="dish-card" data-id="${escapeHTML(dish.id)}" aria-pressed="${selectedDishes.has(dish.id)}">
                     ${dishPhoto(dish)}
                     <span class="tick">${icon('check')}</span>
@@ -427,7 +478,7 @@
                         <span class="duration">${escapeHTML(dish.time)}</span>
                     </span>
                 </button>
-            `).join('') || '<p class="empty">这个分类还没有菜品，可在“管理”中添加。</p>';
+            `) || '<p class="empty">这个分类还没有菜品，可在“管理”中添加。</p>';
         }
 
         $('dishes-grid').addEventListener('click', event => {
@@ -436,6 +487,7 @@
         });
 
         function toggleDish(id) {
+            if (!dishes.some(d => d.id === id && !d.hidden)) return;
             if (selectedDishes.has(id)) selectedDishes.delete(id);
             else selectedDishes.add(id);
             // 不重新创建图片和按钮，连点、滚动和键盘焦点都留在原处。
@@ -453,8 +505,13 @@
 
         async function confirmSelection() {
             if ($('confirm-order').disabled || !selectedDishes.size) return;
-            const selected = dishes.filter(d => selectedDishes.has(d.id))
-                .map(d => ({ ...d, ingredients: Shopping.ingredientsFor(d, defaultDishes) }));
+            if (!localFile) {
+                $('confirm-order').disabled = true;
+                try { await syncAndRenderCurrentPage({force:true}); }
+                finally { $('confirm-order').disabled = false; }
+            }
+            const selected = dishes.filter(d => !d.hidden && selectedDishes.has(d.id))
+                .map(d => ({ ...Catalog.forOrder(d), ingredients: Shopping.ingredientsFor(d, defaultDishes) }));
             if (!selected.length) return;
             $('confirm-order').disabled = true;
             try {
@@ -475,7 +532,7 @@
             $('clear-menu').hidden = empty;
             $('order-label').textContent = empty ? '去点菜' : '继续点菜';
             if (empty) {
-                const samples = dishes.filter(d => originals.has(d.name)).slice(0, 3);
+                const samples = dishes.filter(d => !d.hidden && originals.has(d.name)).slice(0, 3);
                 const photos = samples.length === 3
                     ? `<div class="tasting" aria-hidden="true">${samples.map(dishPhoto).join('')}</div>` : '';
                 $('today-menu').innerHTML = `<div class="empty-menu">${photos}<p>今天还没点菜，挑几道家里人爱吃的吧。</p></div>`;
@@ -575,7 +632,8 @@
         }
 
         function randomPick() {
-            const filtered = currentCategory === 'all' ? dishes : dishes.filter(d => d.category === currentCategory);
+            const filtered = dishes.filter(d => !d.hidden &&
+                (currentCategory === 'all' || Catalog.categoryFor(d, defaultDishes) === currentCategory));
             if (!filtered.length) {
                 alert('当前分类没有可选菜品');
                 return;
@@ -585,25 +643,39 @@
             alert(`随机推荐：${random.name}`);
         }
 
+        async function toggleVisibility(id) {
+            const dish = dishes.find(d => d.id === id);
+            if (!dish) return;
+            dish.hidden = !dish.hidden;
+            if (dish.hidden) selectedDishes.delete(id);
+            renderDishes();
+            updateSelectedPreview();
+            renderManageList();
+            $('manage-dishes-list').querySelector('[data-visibility="' + id + '"]')?.focus({preventScroll:true});
+            await persistState();
+        }
+
         function renderManageList() {
-            $('manage-dishes-list').innerHTML = dishes.map(dish => `
-                <div class="manage-row">
+            $('manage-dishes-list').innerHTML = groupedDishes(dishes, 'all', dish => `
+                <div class="manage-row ${dish.hidden ? 'is-hidden' : ''}">
                     ${dishPhoto(dish)}
                     <div class="manage-text">
                         <div class="name">${escapeHTML(dish.name)}</div>
-                        <span class="duration">${escapeHTML(labels[dish.category] || dish.category)} · ${escapeHTML(dish.time)}</span>
+                        <span class="duration">${dish.hidden ? '已隐藏' : escapeHTML(dish.time)}</span>
                     </div>
                     <div class="manage-tools">
+                        <button data-visibility="${escapeHTML(dish.id)}" aria-label="${dish.hidden ? '恢复' : '隐藏'}${escapeHTML(dish.name)}">${dish.hidden ? '恢复' : '隐藏'}</button>
                         <button data-edit="${escapeHTML(dish.id)}" aria-label="编辑${escapeHTML(dish.name)}">编辑</button>
                         <button data-delete="${escapeHTML(dish.id)}" class="delete" aria-label="删除${escapeHTML(dish.name)}">删除</button>
                     </div>
                 </div>
-            `).join('') || '<p class="empty">还没有菜品，先添加一道家常菜吧。</p>';
+            `) || '<p class="empty">还没有菜品，先添加一道家常菜吧。</p>';
         }
 
         $('manage-dishes-list').addEventListener('click', event => {
             const button = event.target.closest('button');
             if (!button) return;
+            if (button.dataset.visibility) toggleVisibility(Number(button.dataset.visibility));
             if (button.dataset.edit) editDish(Number(button.dataset.edit));
             if (button.dataset.delete) deleteDish(Number(button.dataset.delete));
         });
@@ -701,11 +773,66 @@
             });
         }
 
+        function photoField(dish) {
+            const image = Catalog.photoOf(dish);
+            return `<div class="photo-field">
+                <label class="field" for="input-photo">菜品图片（选填）</label>
+                <div class="photo-tools">
+                    <img alt="菜品预览" ${image ? 'src="' + image + '"' : 'hidden'}>
+                    <button type="button" data-pick-photo>${image ? '更换图片' : '上传图片'}</button>
+                    <input id="input-photo" type="file" accept="image/*" hidden>
+                    <button type="button" data-remove-photo ${image ? '' : 'hidden'}>移除</button>
+                </div>
+                <div class="photo-note">${Catalog.photoHint}</div>
+            </div>`;
+        }
+
+        $('modal-content').addEventListener('click', event => {
+            const box = event.target.closest('.photo-field');
+            if (!box) return;
+            const input = box.querySelector('input');
+            if (event.target.matches('[data-pick-photo]')) input.click();
+            if (event.target.matches('[data-remove-photo]')) {
+                input.value = '';
+                const img = box.querySelector('img');
+                img.removeAttribute('src');
+                img.hidden = true;
+                box.querySelector('[data-pick-photo]').textContent = '上传图片';
+                event.target.hidden = true;
+            }
+        });
+
+        $('modal-content').addEventListener('change', async event => {
+            const input = event.target;
+            if (input.id !== 'input-photo' || !input.files.length) return;
+            const box = input.closest('.photo-field');
+            const submit = input.form.querySelector('button[type="submit"]');
+            const choose = box.querySelector('[data-pick-photo]');
+            const remove = box.querySelector('[data-remove-photo]');
+            const url = URL.createObjectURL(input.files[0]);
+            submit.disabled = choose.disabled = remove.disabled = true;
+            try {
+                const img = new Image();
+                img.src = url;
+                await img.decode();
+                const preview = box.querySelector('img');
+                preview.src = Catalog.thumbnail(document.createElement('canvas'), img);
+                preview.hidden = remove.hidden = false;
+                choose.textContent = '更换图片';
+            } catch {
+                if (box.isConnected) alert('无法处理这张图片，请尝试其他照片。');
+            } finally {
+                URL.revokeObjectURL(url);
+                input.value = '';
+                submit.disabled = choose.disabled = remove.disabled = false;
+            }
+        });
+
         function dishForm(dish = {}, temporary = false) {
             const prefix = temporary ? 'custom' : 'input';
             const action = temporary ? '加入今日菜单' : dish.id ? '保存修改' : '保存';
             const options = Object.entries(labels).map(([key, label]) =>
-                `<option value="${key}" ${dish.category === key ? 'selected' : ''}>${label}</option>`
+                `<option value="${key}" ${(dish.id ? Catalog.categoryFor(dish, defaultDishes) : 'meat') === key ? 'selected' : ''}>${label}</option>`
             ).join('');
             return `<form id="dish-form" data-temporary="${temporary}">
                 ${temporary ? '<p class="note">只加入今日菜单，不保存到菜品库。</p>' :
@@ -714,8 +841,9 @@
                     <input id="${prefix}-name" value="${escapeHTML(dish.name)}" placeholder="例如红烧肉" required>
                 </label>
                 ${temporary ? '' : `<label class="field">分类<select id="input-category">${options}</select></label>`}
+                ${temporary ? '' : photoField(dish)}
                 <div class="field-row">
-                    <label class="field">烹饪时间
+                    <label class="field">用时或购买地点
                         <input id="${prefix}-time" value="${escapeHTML(dish.time)}" placeholder="15分钟">
                     </label>
                     <label class="field">自定义图标（可选）
@@ -759,21 +887,28 @@
             const name = document.getElementById('input-name').value.trim();
             const emoji = document.getElementById('input-emoji').value.trim() || '🍽️';
             const category = document.getElementById('input-category').value;
-            const time = document.getElementById('input-time').value.trim() || '15分钟';
+            const time = document.getElementById('input-time').value.trim() || (category === 'deli' ? '卤菜店' : '15分钟');
+            const imageData = document.querySelector('.photo-field img')?.getAttribute('src') || '';
             const ingredients = readIngredients('input-ingredients');
             if (!ingredients) return;
 
             if (!name) { alert('请输入菜品名称'); return; }
 
+            try {
+                Catalog.checkPhotos([...dishes.filter(d => !id || d.id !== Number(id)), {imageData}]);
+            } catch (err) {
+                alert(err.message);
+                return;
+            }
             if (id) {
                 const index = dishes.findIndex(d => d.id === parseInt(id));
                 if (index === -1) {
                     alert('这道菜已经被移除，请重新添加。');
                     return;
                 }
-                dishes[index] = { ...dishes[index], name, emoji, category, time, ingredients };
+                dishes[index] = { ...dishes[index], name, emoji, category, time, ingredients, imageData };
             } else {
-                dishes.push({ id: nextId++, name, emoji, category, time, ingredients });
+                dishes.push({ id: nextId++, name, emoji, category, time, ingredients, imageData, catalogVersion: 2 });
             }
 
             await persistState();
@@ -785,6 +920,7 @@
         async function deleteDish(id) {
             if (!confirm('确定删除这道菜吗？')) return;
             dishes = dishes.filter(d => d.id !== id);
+            if (dishes.length && !dishes.some(d => d.catalogVersion >= 2)) dishes[0] = { ...dishes[0], catalogVersion: 2 };
             selectedDishes.delete(id);
             await persistState();
             renderDishes();

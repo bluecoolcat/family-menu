@@ -87,7 +87,7 @@ const Shopping = (() => {
 
     // 只在读取时为旧菜谱补缺失的用量，保留用户已填写的用量。
     function ingredientsFor(dish, presets) {
-        const preset = presets.find(d => d.name === dish.name && d.id === dish.id);
+        const preset = presets.find(d => d.name === dish.name && (d.id === dish.id || d.catalogVersion === 2));
         const items = split((dish.ingredients || []).join('，')).filter(s => s !== '食材待定');
         return items.map(raw => {
             const item = parse(raw);

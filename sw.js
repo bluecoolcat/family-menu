@@ -1,15 +1,16 @@
 // 范围只限本应用，旧版粉色导航和新版照片不能混用同一份缓存。
-const CACHE_NAME = 'family-menu-v7';
+const CACHE_NAME = 'family-menu-v8';
 const shell = [
   '/index.html',
   '/menu.css',
   '/shopping.js',
+  '/catalog.js',
   '/manifest.json',
   '/icon-192.svg',
   '/icon-512.svg',
   '/images/tomato.webp'
 ];
-const dishes = Array.from({length: 20}, (_, i) => '/images/dish-' + (i + 1) + '.webp');
+const dishes = Array.from({length: 52}, (_, i) => '/images/dish-' + (i + 1) + '.webp');
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

@@ -142,12 +142,12 @@ h2:focus { outline: none; }
 .actions button + button::before { content: ""; width: 1px; height: 16px; margin-right: 4px; background: var(--hairline); }
 .categories {
     display: flex;
-    gap: 8px;
+    gap: 4px;
     justify-content: space-between;
     border-bottom: 1px solid var(--hairline);
     margin-block: 8px 20px;
 }
-.category-btn { color: var(--text); border-radius: 0; min-width: 40px; position: relative; }
+.category-btn { white-space: nowrap; padding-inline: 0; color: var(--text); border-radius: 0; min-width: 40px; position: relative; }
 .category-btn[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
 .category-btn[aria-pressed="true"]::after {
     content: "";
@@ -330,3 +330,32 @@ body.modal-open { overflow: hidden; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     button:enabled:active { transform: none; }
 }
+
+.dish-group {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: 20px;
+    margin-block: 6px -6px;
+}
+.dish-group span { font-size: 14px; font-weight: 400; color: var(--muted); }
+.dish-group::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+#manage-dishes-list .dish-group { margin-block: 24px 4px; }
+
+.manage-row.is-hidden .photo { opacity: .5; }
+.manage-row.is-hidden .duration { color: #865527; }
+.manage-row.is-hidden [data-visibility] { background: var(--soft); font-weight: 600; }
+@media (max-width: 430px) {
+    .manage-row { gap: 8px; }
+    .manage-row .photo { width: 18vw; }
+    .manage-tools button { padding-inline: 0; }
+}
+
+.photo-tools { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.photo-tools img { width: 96px; height: 64px; object-fit: cover; border-radius: 8px; }
+.photo-tools button { color: var(--olive); font-size: 15px; }
+.photo-tools [data-pick-photo] { border: 1px dashed #b4b8a7; border-radius: 8px; padding: 0 14px; }
+.photo-tools [hidden] { display: none; }
+.photo-note { font-size: 13px; color: #707070; margin-top: 6px; line-height: 1.5; }
