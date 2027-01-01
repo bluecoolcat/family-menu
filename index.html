@@ -40,6 +40,8 @@
         </nav>
     </header>
     <main class="shell">
+        <div id="sync-note" role="status" hidden></div>
+        <div id="undo-bar" role="status" hidden><span id="undo-text"></span><button onclick="undoRemoval()">撤销</button></div>
         <div id="page-menu" class="page">
             <section aria-labelledby="today-heading">
                 <div class="section-head">
@@ -108,6 +110,7 @@
     </div>
     <script src="shopping.js"></script>
     <script src="catalog.js"></script>
+    <script src="orders.js"></script>
     <script>
         // 预置菜品
         const defaultDishes = [
@@ -189,7 +192,68 @@
         let syncRequestInFlight = null;
         let lastSharedStateHash = '';
         let lastSyncStartedAt = 0;
-        let stateUpdatedAt = 0;
+        let stateUpdatedAt = readJSON('menu.revision', 0);
+        let confirmed = Orders.identify(getSharedState());
+        todayMenu = confirmed.todayMenu;
+        const pendingKey = 'family-menu.op.';
+        const outbox = Orders.queue({
+            load() {
+                try {
+                    return Object.keys(localStorage).filter(k => k.startsWith(pendingKey))
+                        .map(k => readJSON(k,null)).filter(Boolean).sort((a,b) => a.created-b.created);
+                } catch { return []; }
+            },
+            put: op => localStorage.setItem(pendingKey+op.id, JSON.stringify(op)),
+            drop: op => localStorage.removeItem(pendingKey+op.id),
+            blocked: () => syncInFlight,
+            async send(op) {
+                if (localFile) return {opId:op.id,ok:true,state:Orders.project(confirmed,[op])};
+                if (!stateUpdatedAt) {
+                    const initial = await pullSharedState();
+                    if (initial) applySharedState(initial);
+                    else await initializeShared();
+                }
+                const res = await fetch('/api/menu-ops', {
+                    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(op),
+                    signal:typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
+                });
+                if (!res.ok) throw new Error('连接失败');
+                return res.json();
+            },
+            accept(state) {
+                if (!state || !Array.isArray(state.todayMenu)) throw new Error('无效菜单');
+                if (getStateTimestamp(state) >= stateUpdatedAt) applySharedState(state);
+            },
+            render: renderOrders,
+            conflict: message => alert(message)
+        });
+
+        function renderOrders() {
+            const view = outbox.view(confirmed);
+            todayMenu = view.todayMenu;
+            menuHistory = view.history;
+            const status = outbox.info();
+            const note = $('sync-note');
+            note.hidden = !status.count || localFile;
+            note.classList.toggle('delayed',status.failed);
+            note.textContent = status.failed ? '已保存在本机，等待同步' : '同步中…';
+            $('undo-bar').hidden = !status.undo || currentPage !== 'menu';
+            $('undo-text').textContent = '已移除「'+status.name+'」';
+            if (currentPage === 'menu' || currentPage === 'shopping' || !status.count) renderCurrentPage();
+        }
+
+        function undoRemoval() {
+            try { outbox.undo(); } catch { alert('无法撤销，请检查本机存储空间。'); }
+        }
+        function enqueue(op) {
+            try { outbox.add(op); return true; }
+            catch { alert('未能保存操作，请检查本机存储空间。'); return false; }
+        }
+        function allowSnapshot() {
+            if (!outbox.info().count) return true;
+            alert('点菜记录正在同步，请同步完成后再修改。');
+            return false;
+        }
 
         function readJSON(key, fallback) {
             try {
@@ -204,6 +268,7 @@
             localStorage.setItem(STORAGE_KEYS.dishes, JSON.stringify(dishes));
             localStorage.setItem(STORAGE_KEYS.todayMenu, JSON.stringify(todayMenu));
             localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(menuHistory));
+            localStorage.setItem('menu.revision', JSON.stringify(stateUpdatedAt));
         }
 
         function getComparableState() {
@@ -227,6 +292,7 @@
         }
 
         function applySharedState(state) {
+            state = Orders.identify(state);
             dishes = Array.isArray(state.dishes) ? Catalog.upgrade(state.dishes, defaultDishes) : defaultDishes.slice();
             todayMenu = Array.isArray(state.todayMenu) ? state.todayMenu : [];
             menuHistory = Array.isArray(state.history) ? state.history : [];
@@ -238,7 +304,11 @@
             nextId = Math.max(...dishes.map(d => d.id), 0) + 1;
             stateUpdatedAt = getStateTimestamp(state);
             lastSharedStateHash = getStateHash(state);
+            confirmed = getSharedState();
             saveLocalState();
+            const view = outbox.view(confirmed);
+            todayMenu = view.todayMenu;
+            menuHistory = view.history;
         }
 
         function getSharedState() {
@@ -248,47 +318,60 @@
             };
         }
 
-        function hasLocalChangesToShare() {
-            return todayMenu.length > 0 || menuHistory.length > 0 || JSON.stringify(dishes) !== JSON.stringify(defaultDishes);
-        }
-
         async function pullSharedState() {
-            const response = await fetch(`${SYNC_ENDPOINT}?t=${Date.now()}`, { cache: 'no-store' });
+            const response = await fetch(`${SYNC_ENDPOINT}?protocol=2&t=${Date.now()}`, { cache: 'no-store' });
             if (!response.ok) throw new Error('sync unavailable');
             const data = await response.json();
-            return data.state || null;
+            if (!data || !Object.prototype.hasOwnProperty.call(data,'state')) throw new Error('无效响应');
+            return data.state;
+        }
+
+        async function writeSnapshot(snapshot, base) {
+            const response = await fetch(SYNC_ENDPOINT, {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({...snapshot,base})
+            });
+            const data = await response.json();
+            if (response.status === 409 && data.state) {
+                applySharedState(data.state);
+                throw new Error(data.conflict);
+            }
+            if (!response.ok || !data.ok || !data.state) throw new Error('保存失败，请刷新核对。');
+            return data.state;
+        }
+
+        async function initializeShared() {
+            applySharedState(await writeSnapshot({...confirmed,updatedAt:Date.now()},0));
         }
 
         async function pushSharedState() {
-            if (localFile) return;
-            if (syncInFlight) {
-                syncQueued = true;
-                return;
-            }
+            if (localFile) { applySharedState({...getSharedState(),updatedAt:Date.now()}); return; }
+            if (syncInFlight) { syncQueued = true; return; }
             syncInFlight = true;
             try {
-                // 快速连续隐藏多道菜时，前一笔返回后再提交最新的一份。
                 do {
                     syncQueued = false;
-                    lastSharedStateHash = getStateHash();
-                    const response = await fetch(SYNC_ENDPOINT, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(getSharedState())
-                    });
-                    if (!response.ok) throw new Error('同步失败');
+                    const snapshot = {...getSharedState(),updatedAt:Math.max(Date.now(),stateUpdatedAt+1)};
+                    const saved = await writeSnapshot(snapshot,stateUpdatedAt);
+                    if (syncQueued) stateUpdatedAt = saved.updatedAt;
+                    else applySharedState(saved);
                 } while (syncQueued);
-            } catch {
-                alert('改动已保存在本机，暂时未能同步给家人。');
+            } catch (err) {
+                try { applySharedState(await pullSharedState() || confirmed); }
+                catch { applySharedState(confirmed); }
+                renderCurrentPage();
+                alert(err.message || '保存失败，请刷新核对。');
             } finally {
                 syncInFlight = false;
+                outbox.schedule();
             }
         }
 
         async function syncStateFromCloud() {
+            if (syncInFlight || outbox.info().count) return false;
             try {
                 const remoteState = await pullSharedState();
-                if (syncInFlight) return false;
+                if (syncInFlight || outbox.info().count) return false;
                 if (remoteState) {
                     const remoteUpdatedAt = getStateTimestamp(remoteState);
                     if (remoteUpdatedAt < stateUpdatedAt) {
@@ -302,8 +385,8 @@
                     applySharedState(remoteState);
                     return true;
                 }
-                if (!syncInitialized && hasLocalChangesToShare()) {
-                    await pushSharedState();
+                if (!syncInitialized && !stateUpdatedAt && !outbox.info().count) {
+                    await initializeShared();
                 }
             } catch {
                 // 未读到最新家庭菜单时，不用旧缓存覆盖云端。
@@ -311,13 +394,6 @@
                 syncInitialized = true;
             }
             return false;
-        }
-
-        async function persistState() {
-            stateUpdatedAt = Math.max(Date.now(), stateUpdatedAt + 1);
-            saveLocalState();
-            lastSharedStateHash = getStateHash();
-            await pushSharedState();
         }
 
         function renderAll() {
@@ -434,7 +510,18 @@
         document.addEventListener('DOMContentLoaded', () => {
             refreshDate();
             lastSharedStateHash = getStateHash();
+            renderOrders();
             renderAll();
+            outbox.resume();
+            window.addEventListener('online', () => outbox.resume());
+            window.addEventListener('pageshow', () => outbox.resume());
+            window.addEventListener('storage', e => {
+                if (e.key && e.key.startsWith(pendingKey)) {
+                    outbox.reload();
+                    if (!outbox.info().count) syncAndRenderCurrentPage({force:true});
+                }
+            });
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) outbox.resume(); });
             if (!localFile) startSyncPolling();
             window.addEventListener('pageshow', refreshDate);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDate(); });
@@ -444,6 +531,7 @@
         function showPage(page) {
             const changed = currentPage !== page;
             currentPage = page;
+            $('undo-bar').hidden = page !== 'menu' || !outbox.info().undo;
             document.body.dataset.page = page;
             document.querySelectorAll('.page').forEach(section => {
                 section.classList.toggle('hidden', section.id !== 'page-' + page);
@@ -503,28 +591,15 @@
             $('page-dishes').classList.toggle('has-selection', n > 0);
         }
 
-        async function confirmSelection() {
-            if ($('confirm-order').disabled || !selectedDishes.size) return;
-            if (!localFile) {
-                $('confirm-order').disabled = true;
-                try { await syncAndRenderCurrentPage({force:true}); }
-                finally { $('confirm-order').disabled = false; }
-            }
-            const selected = dishes.filter(d => !d.hidden && selectedDishes.has(d.id))
-                .map(d => ({ ...Catalog.forOrder(d), ingredients: Shopping.ingredientsFor(d, defaultDishes) }));
+        function confirmSelection() {
+            if (!selectedDishes.size) return;
+            const selected = dishes.filter(d => !d.hidden && selectedDishes.has(d.id));
             if (!selected.length) return;
-            $('confirm-order').disabled = true;
-            try {
-                todayMenu = [...todayMenu, ...selected];
-                menuHistory.unshift({ date: new Date().toISOString().split('T')[0], dishes: selected.map(d => d.name) });
-                menuHistory = menuHistory.slice(0, 7);
-                await persistState();
-                selectedDishes.clear();
-                updateSelectedPreview();
-                showPage('menu');
-            } finally {
-                $('confirm-order').disabled = false;
-            }
+            const op = Orders.order(getSharedState(),selected,'',dish => Shopping.ingredientsFor(dish,defaultDishes));
+            if (!enqueue(op)) return;
+            selectedDishes.clear();
+            updateSelectedPreview();
+            showPage('menu');
         }
 
         function renderTodayMenu() {
@@ -543,26 +618,18 @@
                     ${dishPhoto(dish)}
                     <span class="name">${escapeHTML(dish.name)}</span>
                     <span class="duration">${escapeHTML(dish.time)}</span>
-                    <button class="icon-button" aria-label="移除${escapeHTML(dish.name)}" onclick="removeDish(${index})">${icon('close')}</button>
+                    <button class="icon-button" aria-label="移除${escapeHTML(dish.name)}" data-line="${escapeHTML(dish.lineId)}" onclick="removeDish(this.dataset.line)">${icon('close')}</button>
                 </div>
             `).join('');
         }
 
-        async function removeDish(index) {
-            todayMenu.splice(index, 1);
-            await persistState();
-            renderTodayMenu();
-            renderShoppingList();
+        function removeDish(lineId) {
+            const dish = todayMenu.find(d => d.lineId === lineId);
+            if (dish) enqueue(Orders.remove(getSharedState(),dish));
         }
 
-        async function clearMenu() {
-            if (todayMenu.length === 0) return;
-            if (confirm('确定清空今日菜单吗？')) {
-                todayMenu = [];
-                await persistState();
-                renderTodayMenu();
-                renderShoppingList();
-            }
+        function clearMenu() {
+            if (todayMenu.length && confirm('确定清空今日菜单吗？')) enqueue(Orders.clear(getSharedState()));
         }
 
         function renderHistory() {
@@ -645,15 +712,16 @@
         }
 
         async function toggleVisibility(id) {
+            if (!allowSnapshot()) return;
             const dish = dishes.find(d => d.id === id);
             if (!dish) return;
-            dish.hidden = !dish.hidden;
-            if (dish.hidden) selectedDishes.delete(id);
+            dishes = dishes.map(d => d === dish ? {...d,hidden:!dish.hidden} : d);
+            if (!dish.hidden) selectedDishes.delete(id);
             renderDishes();
             updateSelectedPreview();
             renderManageList();
             $('manage-dishes-list').querySelector('[data-visibility="' + id + '"]')?.focus({preventScroll:true});
-            await persistState();
+            await pushSharedState();
         }
 
         function renderManageList() {
@@ -757,6 +825,7 @@
             $('complete-form').addEventListener('submit', async event => {
                 event.preventDefault();
                 event.stopPropagation();
+                if (!allowSnapshot()) return;
                 const ingredients = readIngredients('today-ingredients', true);
                 if (!ingredients) return;
                 if (JSON.stringify(todayMenu[index]) !== original) {
@@ -764,10 +833,11 @@
                     alert('菜单已变动，请重新选择要补充的菜。');
                     return;
                 }
+                todayMenu = todayMenu.slice();
                 todayMenu[index] = { ...todayMenu[index], ingredients };
                 closeModal();
                 renderShoppingList();
-                await persistState();
+                await pushSharedState();
             });
         }
 
@@ -881,6 +951,7 @@
         }
 
         async function saveDish() {
+            if (!allowSnapshot()) return;
             const id = document.getElementById('edit-id').value;
             const name = document.getElementById('input-name').value.trim();
             const emoji = document.getElementById('input-emoji').value.trim() || '🍽️';
@@ -898,6 +969,7 @@
                 alert(err.message);
                 return;
             }
+            dishes = dishes.slice();
             if (id) {
                 const index = dishes.findIndex(d => d.id === parseInt(id));
                 if (index === -1) {
@@ -909,23 +981,25 @@
                 dishes.push({ id: nextId++, name, emoji, category, time, ingredients, imageData, catalogVersion: 2 });
             }
 
-            await persistState();
+            await pushSharedState();
             closeModal();
             renderDishes();
             renderManageList();
         }
 
         async function deleteDish(id) {
+            if (!allowSnapshot()) return;
             if (!confirm('确定删除这道菜吗？')) return;
             dishes = dishes.filter(d => d.id !== id);
             if (dishes.length && !dishes.some(d => d.catalogVersion >= 2)) dishes[0] = { ...dishes[0], catalogVersion: 2 };
             selectedDishes.delete(id);
-            await persistState();
+            await pushSharedState();
             renderDishes();
             renderManageList();
         }
 
         async function addCustomDish() {
+            if (!allowSnapshot()) return;
             const name = document.getElementById('custom-name').value.trim();
             const emoji = document.getElementById('custom-emoji').value.trim() || '🍽️';
             const time = document.getElementById('custom-time').value.trim() || '15分钟';
@@ -935,6 +1009,7 @@
             if (!name) { alert('请输入菜名'); return; }
 
             // 直接加入今日菜单，不保存到菜品库
+            todayMenu = todayMenu.slice();
             todayMenu.push({
                 id: 'custom-' + Date.now(),
                 name,
@@ -944,7 +1019,7 @@
                 ingredients: ingredients.length > 0 ? ingredients : ['食材待定']
             });
 
-            await persistState();
+            await pushSharedState();
             closeModal();
             showPage('menu');
         }

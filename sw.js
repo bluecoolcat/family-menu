@@ -1,10 +1,10 @@
 // 范围只限本应用，旧版粉色导航和新版照片不能混用同一份缓存。
-const CACHE_NAME = 'family-menu-v11';
+const CACHE_NAME = 'family-menu-v12';
 const shell = [
   '/index.html',
   '/menu.css',
   '/shopping.js',
-  '/catalog.js',
+  '/catalog.js', '/orders.js',
   '/manifest.json',
   '/icon-192.svg',
   '/icon-512.svg',

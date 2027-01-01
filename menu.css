@@ -359,3 +359,14 @@ body.modal-open { overflow: hidden; }
 .photo-tools [data-pick-photo] { border: 1px dashed #b4b8a7; border-radius: 8px; padding: 0 14px; }
 .photo-tools [hidden] { display: none; }
 .photo-note { font-size: 13px; color: #707070; margin-top: 6px; line-height: 1.5; }
+
+#sync-note { font-size: 13px; color: #676b60; text-align: right; height: 0; position: relative; top: -12px; }
+#sync-note.delayed { color: #a25817; }
+#undo-bar:not([hidden]) {
+    display: flex; align-items: center; gap: 16px; justify-content: space-between;
+    bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    position: fixed; z-index: 12; padding: 6px 14px 6px 20px; border-radius: 14px;
+    color: white; background: #283225; width: min(90vw, 370px); box-shadow: 0 6px 20px #1d201a22;
+}
+#undo-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#undo-bar button { flex-shrink: 0; color: #deefaa; min-height: 44px; padding: 0 8px; font-weight: 600; }
